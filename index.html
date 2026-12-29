@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Race Calendar</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#2450a8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Work+Sans:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#0d1b3e;--ink:#eef3ff;--soft:#aebde2;--line:#2b4080;--panel:#182b5e;--track:#2450a8;--edge:#071029;--rim:#6485d1;
+--want:#ffcf3f;--ballot:#7db8ff;--in:#6fdc9c;--spec:#cfa8ff;--on:#0a1533;--warn:#ff9c88}
+*{box-sizing:border-box;min-width:0}
+body{color-scheme:dark;margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Work Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,nav button,.sign b,.btn,.lane{font-family:"Pixelify Sans","Courier New",monospace}
+h1,h2,h3,p{margin:0}
+.wrap{max-width:1160px;margin:auto;padding-inline:max(16px,3vw)}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--ballot);outline-offset:3px}
+svg.px{shape-rendering:crispEdges;display:block;flex:none}
+.box{background:var(--bg);box-shadow:0 -3px var(--rim),0 3px var(--rim),-3px 0 var(--rim),3px 0 var(--rim);margin:3px}
+header{position:relative;background:#14265c;overflow:hidden}
+#scene{display:block;width:100%;height:321px;image-rendering:pixelated}
+.over{position:absolute;inset:0;display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding-top:22px;width:100%}
+h1{font-size:clamp(34px,5.4vw,52px);line-height:1;color:#fff;filter:drop-shadow(3px 0 #241f31) drop-shadow(-3px 0 #241f31) drop-shadow(0 3px #241f31) drop-shadow(0 -3px #241f31)}
+.sign{padding:10px 14px;max-width:270px}.sign b{display:block;font-size:20px;line-height:1.15}.sign span{font-size:14px;color:var(--soft)}
+nav{background:var(--track);position:sticky;top:0;z-index:5;border-block:3px solid var(--edge)}
+nav .wrap{display:flex;gap:4px;align-items:center;overflow-x:auto}
+nav button{display:flex;align-items:center;gap:8px;background:none;border:0;color:#fff;font-size:19px;padding:0 14px;min-height:50px;white-space:nowrap;flex:none}
+nav button[aria-current]{background:#fff;color:#241f31}
+.rb{margin-left:auto}
+main{padding-block:22px 60px;min-height:60vh}
+.tools{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:14px;margin-bottom:16px}
+label{font-size:14px;color:var(--soft);display:grid;gap:4px}
+input,select{height:44px;border:0;padding:0 10px;font-size:16px;color:var(--ink);width:calc(100% - 6px);border-radius:0}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px;align-items:center}
+.btn{border:0;background:var(--bg);min-height:44px;padding:0 13px;font-size:17px;display:inline-flex;align-items:center;gap:7px;text-decoration:none;color:var(--ink)}
+.btn:hover{background:var(--panel)}.btn:active{translate:0 2px}
+.btn[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.count{margin-left:auto;font-size:14px;color:var(--soft)}
+.lane{background:repeating-linear-gradient(var(--track) 0 11px,#5c86dc 11px 13px);color:#fff;font-size:24px;line-height:1;padding:8px 14px 9px;margin:26px 0 0;display:flex;justify-content:space-between;align-items:center;font-weight:700}
+.lane span{background:var(--track);padding:2px 10px}
+.race{display:grid;grid-template-columns:62px minmax(0,1fr) auto auto;gap:6px 18px;align-items:center;padding:14px 4px;border-bottom:3px dotted var(--line)}
+.day{text-align:center;line-height:1}.day b{font-size:32px;display:block}.day span{font-size:14px;color:var(--soft)}
+.name{background:none;border:0;padding:0;text-align:left;font-weight:600;font-size:18px;line-height:1.25;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:4px;min-height:28px}
+.name:hover{text-decoration-color:var(--track)}
+.meta{font-size:15px;color:var(--soft)}
+.flag{font-size:14px;font-weight:600;color:var(--warn)}
+.tag{display:inline-block;font-size:13px;font-weight:600;background:var(--panel);color:var(--ink);padding:1px 8px;box-shadow:inset 0 -2px var(--line)}.need{font-size:15px}
+.mates{display:flex;align-items:center}.mates svg{margin-left:-5px}.mates small{margin-left:6px;font-size:14px;color:var(--soft)}
+.pick{display:flex;gap:6px;flex-wrap:wrap}
+.pick button{border:0;height:44px;display:flex;align-items:center;gap:7px;padding:0 10px;font:500 16px "Pixelify Sans",monospace;background:var(--bg);color:var(--soft)}
+.pick button:hover{background:var(--panel)}
+.pick button[aria-pressed=true]{color:var(--on)}
+.s-want[aria-pressed=true]{background:var(--want)!important;color:#241f31!important}.s-ballot[aria-pressed=true]{background:var(--ballot)!important}.s-in[aria-pressed=true]{background:var(--in)!important}.s-spec[aria-pressed=true]{background:var(--spec)!important}
+.me{display:flex;gap:24px;align-items:center;flex-wrap:wrap}.me .info{flex:1 1 280px}.acts{display:flex;gap:10px;flex-wrap:wrap}.me h2{font-size:38px;line-height:1.1;margin-bottom:8px}
+.go2{display:grid;gap:10px}.go2 .btn{justify-content:center;text-align:center}.maker{display:grid;grid-template-columns:200px minmax(0,1fr);gap:26px;background:var(--panel);padding:20px;margin-top:20px}.stage{display:grid;justify-items:center;align-content:start;gap:16px;position:sticky;top:70px;align-self:start}
+.parts{display:grid;gap:14px}.opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}.sw{width:44px;height:44px;border:0;background:var(--c);box-shadow:inset 0 0 0 3px #0008}.sw[aria-pressed=true]{outline:4px solid #fff;outline-offset:1px}
+.users{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:14px;margin-top:18px}.users button,.looks button{border:0;background:var(--bg);padding:14px 8px;display:grid;justify-items:center;gap:8px;font:500 19px "Pixelify Sans",monospace;overflow-wrap:anywhere}
+.users button:hover,.looks button:hover{background:var(--panel)}.users [aria-pressed=true],.looks [aria-pressed=true]{background:var(--track)}
+#add{margin-top:16px;display:grid;gap:14px;max-width:640px}.looks{display:flex;flex-wrap:wrap;gap:10px}.looks button{padding:8px}.go{justify-self:start;background:var(--track)}
+textarea{font:inherit;font-size:16px;color:var(--ink);border:0;padding:8px 10px;width:calc(100% - 6px);resize:vertical}#rep,#ed,#ae{display:grid;gap:14px;margin-top:14px}
+.dist{grid-column:2/-1;display:grid;gap:8px;padding:4px 0 6px}.km{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px 16px;align-items:center;background:var(--panel);padding:7px 10px 7px 14px}.km strong{font-weight:600}.km strong small{font-weight:400;font-size:14px;color:var(--soft);margin-left:10px;white-space:nowrap}.pick button small{font-weight:400;font-size:14px;color:var(--soft)}fieldset{border:0;margin:0;padding:0}legend{padding:0 0 8px;font-weight:600}
+.mine{color:var(--in);font-weight:600}.rep{display:flex;gap:16px;justify-content:space-between;align-items:center;padding:14px 4px;border-bottom:3px dotted var(--line)}.rep p{overflow-wrap:anywhere}.rep .btn{flex:none}
+.km.more,#dlg .km.more{grid-template-columns:auto minmax(0,1fr)}.more .pick{justify-content:flex-end}.more .pick button{font:600 16px "Work Sans",system-ui,sans-serif;color:var(--ink)}#dlg .dist{margin-top:14px}#dlg .km{grid-template-columns:minmax(0,1fr) auto}#dlg .km .pick{grid-column:1/-1}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.ck{display:flex;align-items:center;gap:10px;font-size:16px;color:var(--ink)}.ck input{width:22px;height:22px}
+.empty{padding:40px 16px;text-align:center;color:var(--soft)}
+.todo{flex-wrap:wrap}.todo>div:first-child{flex:1 1 320px;min-width:0}.todo label{display:block;margin-top:10px}.todo textarea{font-size:14px}.quiet{background:none;border:0;color:var(--ink);font:inherit;font-size:15px;text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:0 10px;cursor:pointer}.small{margin-top:14px}.small summary{display:flex;align-items:center;gap:12px;min-height:44px;padding:8px 14px;cursor:pointer;border:2px dashed var(--track);list-style:none;font-size:17px}.small summary::-webkit-details-marker{display:none}.small summary::before{content:"+";font-weight:700;width:1em;text-align:center}.small[open] summary::before{content:"\2212"}.small summary span{margin-left:auto}
+.lane .plain{font-family:"Work Sans",system-ui,sans-serif}.only{display:flex;align-items:center;gap:10px;width:fit-content;min-height:44px;margin-bottom:8px;cursor:pointer}.only input{width:22px;height:22px;margin:0;accent-color:var(--want)}.calhead{display:flex;align-items:center;gap:14px;margin-bottom:14px}.calhead h2{font-size:30px;flex:1;text-align:center}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;background:var(--edge);padding:3px}
+.grid>*{background:var(--bg);border:0;text-align:left;padding:6px;font-size:14px}
+.grid .dow{background:var(--track);color:#fff;text-align:center;font-weight:600;padding:6px 0}
+.cell{min-height:92px;display:flex;flex-direction:column;gap:3px;line-height:1.25}
+.cell.off{background:var(--panel)}.cell[aria-pressed=true]{background:var(--want);color:#241f31}
+.cell.hot{box-shadow:inset 0 0 0 3px var(--want)}.cell.hot i u{background:var(--want)}.cell.hot[aria-pressed=true] i u{background:#241f31}
+.cell.today strong{background:var(--track);color:#fff;padding:0 5px;align-self:flex-start}
+.cell em{font-style:normal;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cell i{display:none;gap:3px;flex-wrap:wrap}.cell i u{width:8px;height:8px;background:var(--track)}
+.club{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:22px}
+.club article{padding:16px}.club h3{font-size:23px}.mhead{display:flex;gap:12px;align-items:center;margin-bottom:8px}
+.club ul{list-style:none;margin:0;padding:0}.club li{display:flex;gap:9px;padding:6px 0;font-size:15px;align-items:flex-start}
+.c-want{color:#ffcf3f}.c-ballot{color:var(--ballot)}.c-in{color:var(--in)}.c-spec{color:var(--spec)}
+.mail{max-width:680px;margin:auto}.mail>div{padding:20px}.mail header{background:var(--track);color:#fff;padding:14px 20px}
+.mail h2{font-size:28px}.mail h3{font-size:21px;margin:22px 0 6px}.mail p,.mail li{font-size:16px}.mail ul{margin:0;padding-left:20px}
+.big{display:flex;gap:12px;flex-wrap:wrap}.big div{flex:1 1 120px}.big b{font:700 42px/1 "Pixelify Sans",monospace;display:block}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) 90px 20px;gap:10px;align-items:center;padding:4px 0}.bar span{height:14px;display:flex}.bar u{height:14px}
+.note{font-size:14px;color:var(--soft);margin-top:26px}
+dialog{border:0;color:var(--ink);padding:22px;width:min(520px,calc(100vw - 40px));margin:auto!important}dialog::backdrop{background:#040a1cc0}
+dialog h2{font-size:29px;line-height:1.1;margin-bottom:8px;padding-right:48px}dialog dl{display:grid;grid-template-columns:96px 1fr;gap:8px 12px;margin:14px 0}dt{color:var(--soft)}dd{margin:0}
+.x{position:absolute;right:16px;top:16px}.row{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px}
+@media(max-width:820px){.tools{grid-template-columns:1fr 1fr}.race{grid-template-columns:54px minmax(0,1fr) auto}.race .pick{grid-column:2/-1}.race .mates{align-self:start}}
+@media(max-width:700px){.maker{grid-template-columns:1fr;padding:14px}.stage{position:static;grid-template-columns:auto auto;align-items:center;justify-content:center}}@media(max-width:820px){.dist{grid-column:1/-1}}@media(max-width:560px){.more .pick{justify-content:flex-start}.km{grid-template-columns:minmax(0,1fr) auto}.km .pick{grid-column:1/-1;gap:9px}.km .pick svg,#dlg .km .pick svg{display:none}.over{display:contents}.over h1{position:absolute;left:16px;top:22px}#scene{height:290px}header .sign{position:static;max-width:none;margin:0;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 12px;padding:9px 16px;box-shadow:none;border:0;border-top:3px solid var(--edge,#071029)}nav button{padding:0 10px;font-size:18px}.cell{min-height:52px;padding:4px}.cell em{display:none}.cell i{display:flex}.mates small{display:none}.race{gap:6px 12px}.lane{font-size:21px}}
+/* colour choices: blue is the default, white and black are picked in Profile */
+.go,.users [aria-pressed=true],.looks [aria-pressed=true]{color:#fff}.sw[aria-pressed=true]{outline-color:var(--ink)}
+[data-look=white]{--bg:#fff;--ink:#10131c;--soft:#555c6b;--line:#c3c9d6;--panel:#eff2f7;--edge:#10131c;--rim:#10131c;--ballot:#2468b8;--in:#14733f;--spec:#7a3fb5;--on:#fff;--warn:#b3321b}
+[data-look=white] body{color-scheme:light}[data-look=white] .c-want{color:#8a6100}[data-look=white] .grid{background:#c3c9d6}
+[data-look=white] .cell.hot{box-shadow:inset 0 0 0 4px #f5b800}[data-look=white] :is(.me,.stage,.club .mhead,.lineup figure,.users button,.looks button)>svg{filter:drop-shadow(0 0 1px #10131c)}
+[data-look=black]{--bg:#000;--ink:#fff;--soft:#b6bac4;--line:#3a3e48;--panel:#16181d;--edge:#000;--rim:#6b7280;--on:#000}
+[data-look=black] .grid{background:#3a3e48}
+.tint{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:20px}.tint strong{margin-right:6px;font-weight:600}.tint i{width:18px;height:18px;background:var(--c);box-shadow:0 0 0 2px #7d8597}
+.luh{font-size:20px;margin-top:14px}
+.lineup{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:14px 10px;margin-top:8px}
+.lineup figure{margin:0;display:grid;justify-items:center;align-content:start;gap:6px;text-align:center;font-size:14px;line-height:1.3;color:var(--soft)}
+.lineup b{display:block;color:var(--ink)}
+.sg{margin-top:8px}.sg>span{font-size:14px;color:var(--soft)}
+.btn[data-part=ss]{display:inline-flex;align-items:center;gap:9px}
+.btn[data-val=nb1080]{font-family:"Work Sans",system-ui,sans-serif;font-weight:600}
+.btn[data-part=ss][aria-pressed=true]{background:#2450a8;color:#fff;outline:4px solid var(--ink);outline-offset:1px}
+[data-look=white] .btn[data-part=ss]:not([aria-pressed=true]) svg{filter:drop-shadow(1px 0 #6b7488) drop-shadow(-1px 0 #6b7488) drop-shadow(0 1px #6b7488) drop-shadow(0 -1px #6b7488)}
+.btn[data-part=rs]{font:600 16px "Work Sans",system-ui,sans-serif}
+.mates .shoe{margin-left:3px}.mates span:first-child .shoe,.mates>.shoe:first-child{margin-left:0}
+.icon{margin-top:6px}.icon>div{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:4px 0 6px}.icon small{display:block;font-size:14px;line-height:1.3;color:var(--soft)}
+.icon .btn{display:grid;grid-template-rows:38px auto;place-items:center;gap:6px;padding:8px 4px}.icon .btn[aria-pressed=true]{background:#2450a8;color:#fff;outline:4px solid var(--ink);outline-offset:1px}
+[data-look=white] :is(.mates,.icon,nav,.mhead) .shoe{filter:drop-shadow(1px 0 #6b7488) drop-shadow(-1px 0 #6b7488) drop-shadow(0 1px #6b7488) drop-shadow(0 -1px #6b7488)}
+/* ===== phone layout, 600px and under ===== */
+.ph,.ttl,nav .ni{display:none}.dk{display:contents}
+@media(max-width:600px){
+.ph{display:revert}.dk{display:none}.emo{font:20px/1 "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}.stat .emo,.club .emo{font-size:17px}
+html{scroll-padding:52px 0 84px}html:has(dialog[open]){overflow:hidden}
+body{padding-bottom:calc(66px + env(safe-area-inset-bottom,0px));-webkit-tap-highlight-color:transparent}
+main{padding-block:14px 28px}
+/* header: full picture on Races, a slim title bar elsewhere */
+#scene{height:200px}.over h1{top:18px;font-size:36px}
+header .sign{cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 12px;padding:8px 16px 10px}header .sign b{font-size:20px;grid-area:2/1}header .sign span:first-child{grid-area:1/1}header .sign span:last-child{grid-area:1/2/3/3;color:var(--want);font-weight:600;font-size:15px}[data-look=white] header .sign span:last-child{color:#8a6100}
+body:not([data-view=races]) :is(#scene,header .sign,.full){display:none}
+body:not([data-view=races]) .ttl{display:inline}
+body:not([data-view=races]) header{background:var(--track);border-bottom:3px solid var(--edge)}
+body:not([data-view=races]) .over h1{position:static;font-size:28px;padding:13px 16px;filter:none}
+/* tab bar at the thumb */
+nav{position:fixed;inset:auto 0 0;top:auto;border-block:3px solid var(--edge);border-bottom:0;padding-bottom:env(safe-area-inset-bottom,0px)}
+nav .wrap{padding:0;gap:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));overflow:visible}
+nav button{display:none}nav button.tab{display:grid;justify-items:center;align-content:center;gap:4px;padding:6px 0;min-height:62px;font-size:16px;line-height:1}
+nav .ni{display:grid;place-items:center;height:26px}nav .tab>svg{display:none}
+/* find and filter */
+.tools{grid-template-columns:minmax(0,1fr) auto;gap:10px;margin-bottom:10px;align-items:end}.tools label:not(:first-child){display:none}.tools label:first-child{font-size:0;gap:0}.tools input{font-size:16px}
+.tools .ph{display:inline-flex}
+.tabs{flex-wrap:nowrap;overflow-x:auto;margin-inline:-16px;padding:3px 16px;gap:10px;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}.tabs .btn{flex:none}
+[data-view=races] .tabs :is([data-addev],.count){display:none}
+.sum{display:flex;justify-content:space-between;align-items:center;font-size:15px;color:var(--soft);margin:6px 0 2px}.sum button{background:none;border:0;min-height:44px;padding:0 0 0 12px;color:var(--ballot);font:500 18px "Pixelify Sans",monospace}
+/* race rows: tap anywhere to open */
+.lane{margin:18px -16px 0;padding-inline:8px;font-size:21px}[data-view=races] .lane{position:sticky;top:0;z-index:3}.sum+#list>.lane:first-child{margin-top:4px}
+.race{grid-template-columns:46px minmax(0,1fr) auto;gap:0 12px;align-items:start;padding:13px 0;cursor:pointer}
+.race .day{padding-top:1px}.day b{font-size:28px}.day.now b{font:500 20px/1.3 "Pixelify Sans",monospace}
+.race .name{font-size:17px;min-height:0}
+.race .meta{font-size:15px;line-height:1.4}.race .dline{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.race .dfull,.race>.dist,.race .pick [data-open]{display:none}
+.race .mates{grid-column:2;grid-row:2;margin:6px 0 0 5px}.race .mates:empty{display:none}.race .mates small{display:inline}
+.race>.pick .s-spec{display:none}
+.me .big,.mail .big{display:grid;grid-template-columns:1fr 1fr}
+.race .pick{grid-column:3;grid-row:1/3}.race .pick button{font-size:0;gap:0;width:44px;justify-content:center;padding:0}
+.stat{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:15px;margin-top:3px}
+.small{margin-top:12px}
+.rep>div:first-child{min-width:0}.rep:not(.todo) .acts{flex:none;flex-direction:column}.rep{padding-inline:4px 6px}
+/* pop-ups become sheets that slide up from the thumb end */
+dialog{width:100%;max-width:none;margin:auto 0 0!important;padding:20px 16px calc(20px + env(safe-area-inset-bottom,0px));max-height:88%;overflow-y:auto;overscroll-behavior:contain;box-shadow:0 -3px var(--rim);animation:up .18s steps(5)}
+dialog[open]{display:flex;flex-direction:column}dialog>*{flex:none}dialog h2{font-size:26px}
+dialog .x{position:sticky;top:0;right:0;align-self:flex-end;margin:0 3px -47px;z-index:2}
+dialog>.tag,dialog>.flag{align-self:flex-start}dialog>.pick{margin-top:14px}dialog>.pick button{flex:1;justify-content:center;height:50px}
+dialog>dl{order:2;grid-template-columns:84px 1fr;margin:18px 0 4px;font-size:15px}dialog>.luh,dialog>.lineup,dialog>.luh+.meta{order:1}dialog>.row{order:3}dialog>.row>.btn{flex:1;justify-content:center;white-space:nowrap}
+#dlg .km:not(.more){grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;padding:7px 8px 7px 12px;min-height:60px;align-content:center}
+#dlg .km:not(.more) strong{grid-area:1/1;line-height:1.25}#dlg .km:not(.more) .mates{grid-area:2/1;margin-left:5px}#dlg .km:not(.more) .mates:empty{display:none}#dlg .km:not(.more) strong small{display:block;margin:2px 0 0;line-height:20px;white-space:normal}#dlg .km:not(.more):has(strong small) strong{grid-row:1/3}#dlg .km:not(.more):has(strong small) .mates{justify-self:end}#dlg .km .mates svg{width:22px;height:24px}
+#dlg .km:not(.more) .pick{grid-area:1/2/span 2;align-self:center;flex-wrap:nowrap;gap:9px;margin-right:3px}#dlg .km:not(.more) .pick button{font-size:16px;height:44px;padding:0 9px;justify-content:center}#dlg .km:not(.more) .s-want{width:46px;padding:0!important}#dlg .km:not(.more) .s-want .tx{display:none}
+#dlg .km.more{padding:10px 12px 12px}
+#dlg .km.more{grid-template-columns:1fr}
+.fl{display:grid;gap:14px;margin-top:8px}.fl .row{margin:4px 0 0}.fl .btn{flex:1;justify-content:center}
+.menu{display:grid;margin-top:8px}.menu button{display:flex;justify-content:space-between;align-items:center;min-height:54px;background:none;border:0;border-bottom:3px dotted var(--line);padding:0 2px;text-align:left;font:500 20px "Pixelify Sans",monospace}.menu button:last-child{border:0}.menu small{font:400 14px "Work Sans",sans-serif;color:var(--soft)}
+/* month view */
+.calhead h2{font-size:23px}.grid{margin-inline:-13px;gap:2px;padding:2px}.cell{min-height:54px;padding:5px;font-size:16px}
+/* cult, report, profile */
+.me .quiet{grid-column:1/-1;justify-self:center}.club{gap:20px}[data-view=weekly] .mail header h2{display:none}.mail>div{padding:16px}.mail .big{gap:8px}.mail .big div{flex:1 1 80px;font-size:14px}
+.me{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px 18px}.me h2{font-size:30px}.me .big{gap:6px}.me .big div{flex:1 1 60px;font-size:13px}.me .big b{font-size:32px}.me .acts{grid-column:1/-1;display:grid;grid-template-columns:3fr 2fr}.me .acts .btn{justify-content:center;font-size:16px;padding:0 6px}.me .acts .btn:only-child{grid-column:1/-1}
+.tint strong{width:100%}.users{grid-template-columns:repeat(3,minmax(0,1fr))}
+.stage{position:sticky;top:0;z-index:2;background:var(--panel);padding-block:8px;margin-inline:-6px;padding-inline:6px}.stage>svg{height:150px;width:auto}
+.icon{margin-top:0}.icon .btn{grid-template-rows:none;grid-auto-flow:column;gap:7px;min-height:44px;padding:2px 6px;font-size:16px}.icon .btn svg{height:26px;width:auto}.icon .btn .shoe{height:18px}.icon small{display:none}
+#dlg .km .mates .shoe{width:39px;height:18px}.crew span:has(.shoe){flex-basis:39px}
+}
+@media(max-width:379px){.tab{font-size:14px!important}#dlg .km:not(.more){padding-inline:9px 5px;column-gap:7px}#dlg .km:not(.more) .pick{gap:8px}#dlg .km:not(.more) .pick button{font-size:14.5px!important;padding:0 5px!important}#dlg .km:not(.more) .s-want{width:44px}}
+@keyframes up{from{transform:translateY(40%)}}
+@media(prefers-reduced-motion:reduce){dialog{animation:none!important}}
+@media(max-width:600px){
+.race .who{display:grid;grid-column:1/-1;gap:3px;margin-top:9px}
+.wl{display:grid;grid-template-columns:104px minmax(0,1fr);gap:0 10px;align-items:center;background:var(--panel);padding:5px 10px;min-height:42px}
+.wl>b{font-weight:600;font-size:15px;line-height:1.2;overflow-wrap:break-word}.wl>b small{display:block;font-weight:400;font-size:13px;color:var(--soft)}
+.wl.un>b{font-weight:400;color:var(--soft)}
+.wn{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:15px}.wn span.p{display:inline-flex;align-items:center;gap:5px}.wn .emo{font-size:15px}.wn svg.px{width:14px;height:14px}.wn .you{font-weight:600;color:var(--ink)}
+.also{font-size:14px;color:var(--soft);padding:3px 10px 0;line-height:1.35}
+.race:has(.who) .mates{display:none}.race:has(.who) .pick{grid-row:1}
+}
+/* everyone in the race, head to toe, under the phone rows: they shuffle closer as more join */
+@media(max-width:600px){.crew{display:flex;align-items:flex-end;gap:7px;margin-top:4px;padding:0 10px;border-bottom:3px solid var(--track)}.crew span{flex:0 1 33px;min-width:0}.crew .fan{margin-left:16px}.crew svg{margin-bottom:-1px}.crew small{flex:none;align-self:center;margin-left:16px;font-size:14px;font-weight:600;color:var(--soft)}.crew.many{gap:0;padding-right:30px}.crew.more{padding-right:4px}
+[data-look=white] .crew svg{filter:drop-shadow(0 0 1px #10131c)}}
+
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:50;background:var(--track);color:#fff;padding:12px 18px;width:max-content;max-width:calc(100vw - 48px)}#toast.bad{background:#8c2413}
+.bar1{margin:14px 0 0;padding:10px 14px;background:var(--panel);border-left:6px solid var(--want)}
+.code{user-select:all;overflow-wrap:anywhere;font-family:ui-monospace,monospace;font-size:15px;background:var(--panel);padding:10px;display:block;margin:8px 0}
+.set{display:grid;gap:12px;max-width:560px;padding:14px 0}.set .btn{justify-self:start}
+@media(max-width:600px){#toast{bottom:86px}}
+</style></head><body>
+<header id="top"><canvas id="scene" role="img" aria-label="Pixel art of the Shrine of Remembrance, with the Eternal Flame burning beside the path"></canvas>
+<div class="over wrap" style="left:0;right:0"><h1><span class="full">Race<br>Calendar</span><span class="ttl" id="ttl"></span></h1><div class="sign box" id="sign"></div></div></header>
+<nav aria-label="Views"><div class="wrap" id="nav"></div></nav>
+<main class="wrap" id="main"></main>
+<dialog id="dlg" class="box"></dialog>
+<div id="toast" class="box" role="status" hidden></div>
+<script src="config.js"></script>
+<script src="races.js"></script>
+<script type="module">
+const BASE=window.CULT_RACES||[];
+// admin changes sit on top of the built-in list: N added, E edited or removed, RM and NN removed and renamed members
+let N=[],E={},RM=[],ALL=[],R=[],U=[],up=[],admin=false;
+const $=(s,e=document)=>e.querySelector(s),esc=t=>String(t??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const D=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)},key=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+const NOW=new Date(),TODAY=key(NOW),days=s=>Math.round((D(s)-D(TODAY))/864e5);
+// last full week, Monday to Sunday
+const wk=(NOW.getDay()+6)%7,LW=[7,1].map(n=>new Date(NOW.getFullYear(),NOW.getMonth(),NOW.getDate()-wk-n)),WD={weekday:'short',day:'numeric',month:'long'};
+const f=(d,o)=>d.toLocaleDateString('en-AU',o),sh=s=>f(D(s),{day:'numeric',month:'short'}),mon=s=>f(D(s),{month:'long',year:'numeric'});
+// distances in km, from the text
+function derive(r){const t=r.d.toLowerCase(),k=[...t.matchAll(/([\d.]+)km(?! (kids|colour))/g)].map(m=>+m[1]);
+ if(/(^|[^f] )marathon/.test(t))k.push(42);if(/half/.test(t))k.push(21);if(/100 miles/.test(t))k.push(161);if(/backyard ultra/.test(t))k.push(50);r.k2=k;r.max=Math.max(0,...k);r.from=!r.s?'9999':r.s<TODAY&&(r.e||r.s)>=TODAY?TODAY:r.s;return r}
+function rebuild(){ALL=[...BASE,...N].map(r=>derive({...r,...E[r.id]}));R=ALL.filter(r=>!r.del&&r.s);U=ALL.filter(r=>!r.del&&!r.s);up=R.filter(r=>(r.e||r.s)>=TODAY)}
+rebuild();
+const DIST={'':['Any distance'],a:['Under 10km',0,9.4],b:['10km to 19km',9.4,19.9],h:['Half marathon',20,24],l:['25km to 40km',24.1,41],m:['Marathon',42,44.5],u:['Ultra',44.6,999]};
+// pixel sprites: one character per pixel
+const spr=(rows,pal,s=3)=>`<svg class="px" aria-hidden="true" width="${rows[0].length*s}" height="${rows.length*s}" viewBox="0 0 ${rows[0].length} ${rows.length}">${rows.map((r,y)=>[...r].map((c,x)=>c in pal?`<path fill="${pal[c]}" d="M${x} ${y}h1v1h-1z"/>`:'').join('')).join('')}</svg>`;
+const I={spec:['.........','..#####..','.#.....#.','#..###..#','#..###..#','#..###..#','.#.....#.','..#####..','.........'],lock:['..#####..','..#...#..','..#...#..','.#######.','.#######.','.###.###.','.###.###.','.#######.','.#######.'],races:['...##....','...##....','..###....','.#.##.#..','.#.####..','...##....','..#..##..','.#....#..','##....##.'],calendar:['.#.....#.','#########','#########','#.......#','#.#.#.#.#','#.......#','#.#.#.#.#','#.......#','#########'],club:['..##.....','.####.##.','.####.###','..##..###','.####.##.','#########','#########','#########','.........'],more:['.........','#########','#########','.........','#########','#########','.........','#########','#########'],want:['....#....','....#....','...###...','#########','.#######.','..#####..','..#####..','.###.###.','.#.....#.'],ballot:['.........','#########','#..#....#','#..#.##.#','...#.....','#..#.##.#','#..#....#','#########','.........'],in:['........#','.......##','......##.','#....##..','##..##...','.####....','..##.....','.........','.........']};
+const PH=()=>innerWidth<=600;
+const ic=(n,s=2)=>spr(I[n],{'#':'currentColor'},s);
+const ST={want:'Interested',ballot:'In the ballot',in:'Registered',spec:'Spectating'};
+// spectating sits beside the distances: stored under the key SP with the status 'spec', never as a running distance
+const SP='~',RUN=['want','ballot','in'],ALLST=['in','ballot','want','spec'],watchable=r=>!/virtual/i.test(r.n);
+let M=[],MALL=[],ME='';
+// starting looks: hair, skin, top, long hair
+const LOOKS=[['#5b3a21','#f0b58a','#b93a26'],['#e08a2e','#f7cda8','#2468b8',1],['#1d1a20','#a86d43','#1d7a48'],['#241a2a','#c58a5c','#8a3fa0',1],['#e9cf6a','#f7cda8','#e2742a'],['#17151d','#f2c79c','#1a8c94',1],['#8b8794','#e3a87c','#3b3a55'],['#7a2f1c','#f7cda8','#1a8c94',1],['#1d1a20','#7a4a2c','#ffcf3f',0]];
+const nm=id=>MALL.find(m=>m[0]===id)?.[1]||'A member',people=()=>{M=MALL.filter(m=>!RM.includes(m[0]))};
+// characters: layers of rectangles on an 11 wide grid
+const HAIR={short:'Short',long:'Long',curly:'Curly',bun:'Bun',pony:'Ponytail',mohawk:'Mohawk',buzz:'Buzz cut',bald:'Bald'},HAT={none:'None',cap:'Cap',five:'Five-panel cap',band:'Headband',visor:'Visor'},EXTRA={none:'None',beard:'Beard',tash:'Moustache'},GLASS={none:'None',glasses:'Glasses',shades:'Sunnies',shield:'Big shield',wrap:'Race wraps'},TOP={race:'Race shirt',singlet:'Singlet',shirt:'Shirt',jacket:'Jacket'},SHOE={nb1080:'1080',nova:'Novablast',peg:'Pegasus',vapor:'Vaporfly',alpha:'Alphafly',adios:'Adizero Pro',meta:'Metaspeed',trail:'Trail shoes',spike:'Track spikes',high:'High-tops',thong:'Thongs',jandal:'Jandals',bare:'Barefoot'};
+const BOT={shorts:'Shorts',pants:'Pants'};
+const SKIN=['#f7cda8','#f0b58a','#e3a87c','#c58a5c','#a86d43','#7a4a2c','#54301d'],HUE=['#17151d','#5b3a21','#7a2f1c','#c2552a','#e08a2e','#e9cf6a','#f4f1fa','#8b8794','#ff7ab8','#4fb7ff'],WEAR=['#b93a26','#e2742a','#ffcf3f','#1d7a48','#1a8c94','#2468b8','#8a3fa0','#ff7ab8','#f4f1fa','#3b3a55'];
+const FRAME=['#17151d',...WEAR];
+// lens tints: outer, middle and inner colour
+const LENS={smoke:['#565a6b','#2b2d38','#1d1a20'],sapphire:['#9a5cf0','#3f8cf5','#2fd6cf'],sunset:['#ffc928','#f5335f','#8a3fb0'],jade:['#c3e84e','#2fb56a','#1a7f8c'],gold:['#ffe680','#ffab2e','#e0562a']},LENSN={smoke:'Smoke',sapphire:'Sapphire',sunset:'Sunset',jade:'Jade',gold:'Gold'};
+const lensOf=c=>LENS[c.gn]?c.gn:{shield:'sapphire',wrap:'sunset'}[c.gl]||'smoke';
+const from=l=>({hs:l[3]?'long':'short',h:l[0],k:l[1],t:l[2],hat:'none',hc:'#ffcf3f',x:'none',gl:'none',gc:'#3b3a55',top:'singlet',so:'#3b3a55',ss:'nb1080',sh:'#f4f1fa',rs:'melb25',bt:'shorts',s2:'orig'});
+// characters saved before an option was dropped or moved
+const fix=c=>{c={...c};if(c.ss==='low'||c.ss==='run')c.ss='nb1080';if(c.ss==='carbon')c.ss='vapor';if(c.hat==='beanie')c.hat='none';if(c.x==='glasses'||c.x==='shades'){c.gl=c.x;c.x='none'}return c};
+// named shoes, drawn from photos without logos. SOLE holds the sole of the big side view, heel at the left: x, y, width, height, colour
+const SHOEG=[['Daily',['nb1080','nova','peg']],['Racing',['vapor','alpha','adios','meta','spike']],['Everything else',['trail','high','thong','jandal','bare']]];
+const Wt='#f4f1fa',Bk='#1d1a20',SOLE={
+ nb1080:[[0,8,24,2,Wt],[1,10,21,1,Wt],[1,9,7,1,'#3b57c4'],[8,9,6,1,'#8a55d0'],[14,9,8,1,'#ff6fb5'],[3,11,16,1,Bk]],
+ nova:[[0,7,3,1,'#ffc79a'],[0,8,25,2,'#ffc79a'],[1,10,23,1,'#ffa25e'],[2,11,20,1,'#ffa25e'],[18,8,7,2,'#ff7a3c'],[17,10,7,1,'#f0502a'],[16,11,6,1,'#f0502a'],[5,9,5,1,'#ffe3c9'],[10,10,4,1,'#ffe3c9']],
+ peg:[[0,8,23,2,Wt],[1,10,20,1,Wt],[5,8,8,1,'#c6f135'],[8,9,7,1,'#c6f135'],[13,9,10,1,Bk],[10,10,11,1,Bk]],
+ vapor:[[-1,8,10,1,'#35c4ea'],[-1,9,11,1,'#35c4ea'],[1,10,9,1,'#1b8fc4'],[9,8,14,1,'#ff9f8c'],[10,9,13,1,'#ff9f8c'],[10,10,10,1,Bk]],
+ alpha:[[-1,7,9,1,'#8f1f35'],[-1,8,11,2,'#8f1f35'],[0,10,9,2,'#5c1526'],[9,8,14,2,'#f0282e'],[9,10,13,1,'#f0282e'],[9,11,11,1,Bk],[12,9,7,1,Bk],[13,9,2,1,'#ffb04a'],[16,9,2,1,'#ffb04a']],
+ adios:[[-1,8,25,1,Wt],[-1,9,24,2,Wt],[1,11,18,1,Wt],[-1,9,8,1,Bk],[7,10,9,1,Bk],[16,9,8,1,Bk]],
+ meta:[[-1,7,5,1,Wt],[-1,8,25,2,Wt],[0,10,22,1,Wt],[1,11,18,1,Wt],[16,8,8,2,'#4a3fc0'],[15,10,7,1,'#4a3fc0'],[14,11,5,1,'#4a3fc0'],[12,8,4,2,Bk],[11,10,4,1,Bk],[10,11,4,1,Bk]]};
+// second colour: 'orig' keeps the shoe's own sole. Otherwise the main sole takes it and the details take shades of it
+const MAIN={nb1080:Wt,nova:'#ffc79a',peg:Wt,vapor:'#35c4ea',alpha:'#8f1f35',adios:Wt,meta:Wt};
+const mix=(h,to,a)=>'#'+[1,3,5].map(i=>Math.round(parseInt(h.slice(i,i+2),16)*(1-a)+to*a).toString(16).padStart(2,'0')).join('');
+const tone=(k,s2)=>{const seen=[];return f=>{if(!s2||s2==='orig'||f[0]!=='#'||f===Bk)return f;if(f===MAIN[k])return s2;if(!seen.includes(f))seen.push(f);const pale=s2===Wt||s2==='#ffcf3f'||s2==='#ff7ab8';return mix(s2,pale?0:255,.22+.14*(seen.indexOf(f)%2))}};
+const PLAIN={trail:[[0,8,24,2,'B'],[0,10,3,1,Bk],[4,10,3,1,Bk],[8,10,3,1,Bk],[12,10,3,1,Bk],[16,10,3,1,Bk],[20,10,2,1,Bk]],spike:[[0,8,23,1,Bk],[13,9,1,2,'#cfd6e6'],[16,9,1,2,'#cfd6e6'],[19,9,1,2,'#cfd6e6']]};
+// shoes with their own shape, for the side view
+const SHAPE={high:[[1,0,9,5,'S'],[1,4,13,1,'S'],[1,5,17,1,'S'],[1,6,20,1,'S'],[1,7,21,1,'S'],[1,0,2,8,'#0003'],[17,6,4,2,'B'],[18,7,4,1,'B'],[8,1,2,1,'B'],[8,3,2,1,'B'],[10,5,2,1,'B'],[4,3,2,2,'B'],[1,8,22,2,'B'],[1,10,21,1,Bk]],
+ thong:[[0,8,22,1,'S'],[0,9,23,2,'B'],[7,7,3,1,'S'],[9,6,3,1,'S'],[11,5,3,1,'S'],[13,6,2,1,'S'],[14,7,2,1,'S'],[15,8,1,1,'S'],[0,8,22,1,'#0002']],
+ jandal:[[0,7,22,2,'C'],[0,9,22,1,'#4a3224'],[1,10,20,1,'#4a3224'],[4,4,5,3,'S'],[5,3,3,1,'S'],[13,4,5,3,'S'],[14,3,3,1,'S'],[6,5,1,1,'#ffcf3f'],[15,5,1,1,'#ffcf3f']],
+ bare:[[1,0,7,5,'K'],[1,5,10,1,'K'],[0,6,15,1,'K'],[0,7,19,1,'K'],[0,8,22,1,'K'],[0,9,23,1,'K'],[0,10,6,1,'K'],[13,10,9,1,'K'],[20,8,1,1,'#0003'],[18,8,1,1,'#0003'],[16,8,1,1,'#0003'],[3,4,2,1,'#0002']]};
+function shoeArt(k,S,s=3,s2,skin='#f0b58a'){if(SHAPE[k]){const two=s2&&s2!=='orig'?s2:'',C={S,K:skin,B:two||(k==='thong'?S:S===Wt?'#ff7ab8':Wt),C:two||'#c2925a'};
+  return`<svg class="px shoe" aria-hidden="true" width="${26*s}" height="${12*s}" viewBox="0 0 26 12">${SHAPE[k].map(([x,y,w,h,f])=>`<path fill="${C[f]||f}" d="M${x+1} ${y+1}h${w}v${h}h-${w}z"/>`).join('')}</svg>`}
+ const o=[],T=tone(k,s2),r=(x,y,w,h,f)=>o.push(`<path fill="${f}" d="M${x+1} ${y}h${w}v${h}h-${w}z"/>`),lt=S===Wt||S==='#ffcf3f',lace=lt?'#3b3a55':Wt;
+ for(const[x,y,w]of[[1,0,2],[9,0,2],[0,1,4],[8,1,4],[0,2,13],[0,3,15],[0,4,17],[0,5,19],[0,6,21],[0,7,23]])r(x,y,w,1,S);
+ r(0,3,2,5,'#0003');r(2,7,21,1,'#0002');for(const[x,y]of[[11,2],[13,3],[15,4]])r(x,y,2,1,lace);
+ if(k==='adios'||k==='meta')for(let i=0;i<4;i++)r(9-i+(k==='meta'?i*2-3:0),4+i,3,1,lt?Bk:'#0008');if(k==='peg'||k==='vapor'||k==='alpha')r(5,5,7,1,'#0004'),r(7,6,8,1,'#0004');if(k==='nb1080'||k==='nova')r(6,4,1,3,'#0004'),r(9,4,1,3,'#0004');
+ for(const[x,y,w,h,f]of SOLE[k]||PLAIN[k]||[])r(x,y,w,h,f==='B'?s2&&s2!=='orig'?s2:'#8b8794':k==='spike'&&f===Bk&&s2&&s2!=='orig'?s2:T(f));
+ return`<svg class="px shoe" aria-hidden="true" width="${26*s}" height="${12*s}" viewBox="0 0 26 12">${o.join('')}</svg>`}
+// the same shoes on the feet: q takes the distance from the heel
+function modelShoe(q0,k,S,s2){const T=tone(k,s2),q=(u,y,w,h,f)=>q0(u,y,w,h,T(f)), t=k==='alpha'?17:17.4;q0(0,t,2,1.6,S);q0(0,18.2,3,.9,S);
+ if(k==='nb1080'){q(0,19,3,.8,Wt);q(0,19.2,1.2,.4,'#3b57c4');q(1.2,19.2,1.6,.4,'#ff6fb5');q(.3,19.8,2.4,.2,Bk)}
+ if(k==='nova'){q(-.3,18.7,3.5,1.1,'#ffc79a');q(1.9,18.7,1.3,1.1,'#f0502a');q(0,19.8,2.8,.2,'#f0502a')}
+ if(k==='peg'){q(0,19,3,1,Wt);q(.6,19,1.2,.5,'#c6f135');q(1.5,19.4,1.5,.6,Bk)}
+ if(k==='vapor'){q(-.4,18.9,1.7,.8,'#35c4ea');q(1.3,18.9,1.8,.6,'#ff9f8c');q(.2,19.7,2.6,.3,Bk)}
+ if(k==='alpha'){q(-.4,18.3,1.8,1.7,'#8f1f35');q(1.4,18.7,1.8,1.1,'#f0282e');q(1.6,19.1,1.1,.4,'#ffb04a');q(.2,19.8,2.7,.2,Bk)}
+ if(k==='adios'){q(.9,17.8,.6,.9,Bk);q(-.4,18.7,3.5,1.1,Wt);q(-.4,19.1,3.5,.3,Bk);q(0,19.8,2.7,.2,Wt)}
+ if(k==='meta'){q(-.4,18.6,3.5,1.2,Wt);q(2.1,18.6,1,1.2,'#4a3fc0');q(1.4,18.6,.7,1.2,Bk);q(0,19.8,2.6,.2,Wt)}}
+// second colour row: the shoe's own colours, or a swatch
+const toneRow=c=>`<div class="opts"><button class="btn box" data-part="s2" data-val="orig" aria-pressed="${c.s2==='orig'}">Original</button>${WEAR.map((x,i)=>`<button class="sw" data-part="s2" data-val="${x}" aria-pressed="${c.s2===x}" aria-label="Second shoe colour ${i+1}" style="--c:${x}"></button>`).join('')}</div>`;
+// shoe buttons, in groups, with a picture where there is one
+const shoeRows=c=>SHOEG.map(([t,l])=>`<div class="sg"><span>${t}</span><div class="opts">${l.map(k=>`<button class="btn box" data-part="ss" data-val="${k}" aria-pressed="${c.ss===k}">${shoeArt(k,c.sh,2,c.s2,c.k)}${SHOE[k]}</button>`).join('')}</div></div>`).join('');
+let LK={};
+
+const cfg=id=>({...from(LOOKS[MD[id]?.k]||LOOKS[0]),...LK[id]});
+// feet: left shoe spans x 2 to 5, right shoe 6 to 9, ground at y 20
+function shoes(p,c){const S=c.sh,pale=S==='#f4f1fa',s2=c.s2&&c.s2!=='orig'?c.s2:'',sole=s2||(pale?'#ff7ab8':'#f4f1fa'),dk=s2||(S==='#3b3a55'?'#8b8794':'#1d1a20'),k=c.ss;
+ if(k==='bare'){p(2.5,19,2.5,1,c.k);p(6,19,2.5,1,c.k);return}
+ if(SOLE[k]){for(const L of[1,0])modelShoe((u,y,w,h,f)=>p(L?5-u-w:6+u,y,w,h,f),k,S,c.s2);return}
+ for(const [x,a,toe]of[[2,3,2],[6,6,8]]){
+  if(k==='trail'){p(a,17.5,2,1,S);p(x,18.4,3,1.1,S);p(x,19.2,3,.4,dk);for(let i=0;i<3;i++)p(x+i+.2,19.6,.6,.4,dk)}
+  if(k==='spike'){p(a,18.4,2,.6,S);p(x,18.8,3,.7,S);p(a+.5,18.8,.5,.7,sole);for(let i=0;i<3;i++)p(x+i+.35,19.5,.3,.5,'#cfd6e6')}
+  if(k==='high'){p(a,16,2,3,S);p(x,18.4,3,1.1,S);p(toe,18.5,1,1,sole);p(x,19.5,3,.5,sole);p(a+.5,16.6,1,.4,sole);p(a+.5,17.5,1,.4,sole)}
+  if(k==='jandal'){p(x,18.2,3,1,c.k);p(x,19.1,3,.5,s2||'#c2925a');p(x,19.6,3,.4,'#4a3224');p(x+.2,18,1.1,1.1,S);p(x+1.7,18,1.1,1.1,S)}
+  if(k==='thong'){p(x,18.7,3,.8,c.k);p(x,19.5,3,.5,s2||S);p(toe+(toe===2?.6:0),18.7,.4,.8,S);p(a+.5,18.5,1,.4,S)}
+ }}
+// past race shirts, drawn from photos of the real ones, without any logos
+const RACE={melb25:'Melbourne Marathon 2025',melb26:'Melbourne Marathon 2026',gc26:'Gold Coast Marathon 2026',well26:'2XU Wellness Run 2026',p50:'parkrun 50',p100:'parkrun 100',p250:'parkrun 250'};
+const DIG={0:[7,5,5,5,7],1:[2,6,2,2,7],2:[7,1,7,4,7],5:[7,4,7,1,7]};
+function number(p,t,mid,y,z,k){const w=t.length*3*z+(t.length-1)*z*.8;[...t].forEach((d,i)=>DIG[d].forEach((r,j)=>{for(let b=0;b<3;b++)if(r&4>>b)p(mid-w/2+i*3.8*z+b*z,y+j*z,z+.05,z+.05,k)}))}
+function raceShirt(p,c,full,y){const k=RACE[c.rs]?c.rs:'melb25',W='#f7f8fb',[A,B]={melb25:['#17181d','#17181d'],melb26:['#24252e','#24252e'],gc26:[W,W],well26:['#1b78d0','#25a6ee'],p50:['#cf3a35','#cf3a35'],p100:['#1c1a20','#1c1a20'],p250:['#2a5f58','#2a5f58']}[k],h=y-8;
+ p(2,8,7,2,A);p(3,8,5,h,A);p(1,9,2,full?2:1,A);p(8,9,2,full?2:1,B);
+ if(k==='melb25'){p(3.5,8.5,1,.35,'#e8322b');for(const[x,a,q]of[[3.5,9.1,.8],[3.9,9.3,.6],[4.3,9.1,.8],[4.8,9.4,.5],[5.2,9.1,.8],[5.7,9.4,.5],[6.1,9.4,.5],[6.6,9.2,.7],[7.1,9.4,.5]])p(x,a,.28,q,W)}
+ if(k==='melb26'){for(let i=0;i<8;i++){p(3.4+i*.56,8.4+(i%3)*.25,.18,full?1:.4,W);if(full)p(3.4+i*.56,11+(i%2)*.4,.18,1.1,W)}const a=full?9.7:9;for(const x of[3.4,5.5]){p(x+.3,a,1.5,.3,'#f03a2e');p(x+.3,a+1,1.5,.3,'#f03a2e');p(x,a+.3,.3,.7,'#f03a2e');p(x+1.8,a+.3,.3,.7,'#f03a2e');p(x+.7,a+.45,.7,.4,'#f03a2e')}}
+ if(k==='gc26'){if(full){p(3,11.4,5,.8,'#cfe8fa');p(3,12.2,5,.8,'#93cdf3')}p(1,full?10.5:9.7,2,full?.5:.3,'#93cdf3');p(8,full?10.5:9.7,2,full?.5:.3,'#93cdf3');p(4.7,8.3,1.6,.3,'#ffb52e');p(4.3,8.6,2.4,.5,'#ff9a3c');p(4,9.1,3,.25,'#ff7f8a');p(3.5,9.35,4,.55,'#1668b0');if(full){p(4.2,10.1,2.6,.5,'#ffc93c')}p(3.5,8.6,.4,.5,'#1668b0');p(7.1,8.6,.4,.5,'#1668b0');p(3.8,7.8,3.4,.3,'#93cdf3')}
+ if(k==='well26'){if(full){p(3,11,1.5,.5,B);p(3,11.5,2.7,.7,B);p(3,12.2,3.9,.8,B)}p(3.5,8.9,2.6,.35,W);p(4.9,9.35,1.2,.35,W);p(6.4,8.9,.4,.4,'#ff4f8b');p(6.8,9.1,.4,.4,'#ffc93c');p(1,full?10.2:9.5,.8,.35,'#ff7a2e');p(9.2,full?10.2:9.5,.8,.35,'#ff7a2e')}
+ if(k[0]==='p')number(p,k.slice(1),5.5,full?8.9:8.45,full?.42:.3,W)}
+// five-panel running cap: low crown, shaded vented sides, rope and short brim in a second colour
+function fivePanel(p,k){const w=k==='#f4f1fa'?'#3b3a55':'#f4f1fa';p(2.5,-.5,6,1,k);p(2,.5,7,1.5,k);p(2.5,-.5,2,1,'#0004');p(2,.5,2.5,1.5,'#0004');for(const[x,y]of[[2.6,.6],[3.4,.6],[2.6,1.2],[3.4,1.2]])p(x,y,.35,.35,'#0006');p(6,0,1.5,1,w);p(4.5,1.5,4.5,.5,w);p(5,2,5,.7,k);p(5,2.5,5,.3,'#0004')}
+// sunglasses sit over the eyes: face spans x 3 to 8, eyes at y 4
+function sunnies(p,c){const F=c.gc,k=lensOf(c),[a,b,d]=LENS[k];
+ if(c.gl==='shades'){p(2,3.7,7,.8,F);for(const x of[3,5.8]){p(x,3.7,2.2,1.9,F);p(x+.4,4.2,1.4,1,k==='smoke'?d:b);p(x+.4,4.2,.5,.5,k==='smoke'?'#4fb7ff':a)}}
+ // one tall lens with a rim all the way round
+ if(c.gl==='shield'){p(2,3.5,7,.6,F);p(3,2.8,5,3.2,F);p(2.5,3.1,6,2.5,F);p(3,3.2,1.5,2.4,a);p(4.5,3.2,1.8,2.4,b);p(6.3,3.2,1.7,2.4,d);p(3.4,3.5,.4,1.1,'#fff9');p(4.7,4.8,1.6,1.2,F);p(5.1,5.2,.8,.8,c.k)}
+ // brow bar on top, no rim below, lens swept back to the sides
+ if(c.gl==='wrap'){p(2,3,.5,1,F);p(8.5,3,.5,1,F);p(2.5,3,6,.5,F);p(2.5,3.5,6,1.3,b);p(4.5,3.5,2,1.3,d);p(5,4.8,1,.3,'#1d1a20');for(const[x,y,w]of[[2.8,4.8,2.2],[6,4.8,2.2],[3.2,5.3,1.5],[6.3,5.3,1.5]])p(x,y,w,.5,b);p(2.5,3.5,.7,1.3,a);p(7.8,3.5,.7,1.3,a);p(2.8,4.8,.6,.5,a);p(7.6,4.8,.6,.5,a);p(3.5,3.8,.4,.7,'#fff9')}}
+function avatar(c,s,full){const o=[],p=(x,y,w,q,f)=>o.push(`<path fill="${f}" d="M${x} ${y+2}h${w}v${q}h-${w}z"/>`),H=c.h,cov=c.hat==='cap'||c.hat==='five';
+ if(c.hs==='long'){p(1,2,2,7,H);p(8,2,2,7,H)}if(c.hs==='pony'){p(9,2,1,1,H);p(9,3,2,4,H)}
+ if(full){p(1,9,2,5,c.k);p(8,9,2,5,c.k);p(3,14,2,5,c.k);p(6,14,2,5,c.k);p(3,13,5,3,c.so);if(c.bt==='pants')for(const x of[3,6]){p(x,15,2,3.5,c.so);p(x,18,2,.5,'#0003')}shoes(p,c);if(c.bt==='pants'&&c.ss==='high')for(const x of[3,6]){p(x,15,2,2.2,c.so);p(x,16.8,2,.4,'#0003')}}
+ const y=full?13:10;if(c.top==='singlet'){p(2,8,7,1,c.k);if(!full)p(1,9,9,1,c.k);p(3,8,5,y-8,c.t)}else if(c.top==='race')raceShirt(p,c,full,y);else{p(2,8,7,2,c.t);p(3,8,5,y-8,c.t);p(1,9,2,full?c.top==='jacket'?4:2:1,c.t);p(8,9,2,full?c.top==='jacket'?4:2:1,c.t)}
+ p(4,7,3,1,c.k);if(c.top==='singlet')p(4,8,3,.8,c.k);if(c.top==='shirt')p(4.5,8,2,.5,c.k);if(c.top==='jacket'){const z=c.t==='#f4f1fa'||c.t==='#ffcf3f'?'#3b3a55':'#f4f1fa';p(3.4,7.4,4.2,.9,c.t);p(5.3,7.4,.4,y-7.4,z);if(full){p(3.5,11,1.2,.35,z);p(6.3,11,1.2,.35,z)}}p(3,2,5,5,c.k);p(2,4,1,1,c.k);p(8,4,1,1,c.k);p(3,1,5,1,c.hs==='bald'?c.k:H);
+ if(c.hs==='curly'){if(!cov)p(2,0,7,1,H);p(1,1,9,2,H);p(1,3,2,3,H);p(8,3,2,3,H)}else if(c.hs==='mohawk'){p(3,1,5,1,c.k);if(!cov)p(4,-1,3,3,H);p(4,1,3,2,H)}else if(c.hs==='buzz')p(3,2,5,1,H);else if(c.hs!=='bald'){p(2,2,7,1,H);p(2,3,1,1,H);p(8,3,1,1,H);if(c.hs==='bun'&&!cov)p(4,-1,3,2,H)}
+ p(4,4,1,1,'#1d1a20');p(6,4,1,1,'#1d1a20');
+ if(c.gl==='glasses'){p(2,4,7,.5,c.gc);for(const x of[3.4,5.6]){p(x,3.5,2,2,c.gc);p(x+.4,3.9,1.2,1.2,c.k)}p(4,4,1,1,'#1d1a20');p(6,4,1,1,'#1d1a20')}if(c.gl==='shades'||c.gl==='shield'||c.gl==='wrap')sunnies(p,c);
+ const fz=c.hs==='bald'&&c.h===c.k?'#5b3a21':H;if(c.x==='beard'){p(3,6,5,1,fz);p(4,7,3,1,fz)}if(c.x==='tash')p(4,6,3,1,fz);
+ if(c.hat==='cap'){p(2,0,7,2,c.hc);p(3,2,8,1,c.hc)}if(c.hat==='five')fivePanel(p,c.hc);if(c.hat==='band')p(2,2,7,1,c.hc);if(c.hat==='visor'){p(2,2,7,1,c.hc);p(6,3,4,1,c.hc)}
+ const t=full?22:12;return`<svg class="px" aria-hidden="true" width="${11*s}" height="${t*s}" viewBox="0 0 11 ${t}">${o.join('')}</svg>`}
+// small icon: each person picks their face or the shoes they are wearing
+const shoeIcon=(c,s)=>shoeArt(c.ss,c.sh,s,c.s2,c.k);
+const face=(m,s=3)=>{const c=cfg(m);return c.ic==='shoe'?shoeIcon(c,s>2?2:1.5):avatar(c,s)};
+const kms=r=>r.d?r.d.split(', ').map(t=>t[0].toUpperCase()+t.slice(1)):r.s?['?']:[];
+const race=id=>ALL.find(x=>x.id===id);
+let Q=[],S={},F={q:'',g:'All',d:'',m:'',o:'date',mine:false},locked=true,cal=TODAY.slice(0,7),pickDay='';
+const of=id=>S[id]||{},st=(id,m)=>{const v=Object.values(of(id)[m]||{});return ALLST.find(s=>v.includes(s))},who=(id,s)=>M.map(m=>m[0]).filter(m=>s?st(id,m)===s:st(id,m));
+const lab=k=>k==='?'?'Distance to be confirmed':k,mine=(id,m)=>Object.entries(of(id)[m]||{}).map(([k,s])=>(k==='*'||k==='?'||k===SP?'':k+', '+(dd(race(id),k).length?dayText(dd(race(id),k))+', ':''))+ST[s].toLowerCase()).join('; ');
+// multi-day events: dd holds the day (or days, joined by +) each distance runs on; empty means not published
+function dd(r,k){return r.e&&r.dd?.[k]?r.dd[k].split('+').filter(x=>x>=r.s&&x<=r.e):[]}
+const wd=s=>f(D(s),{weekday:'short',day:'numeric',month:'short'}).replace(',',''),dayText=a=>a.map(wd).join(' and ');
+// the days a member is there for, or null when a pick has no day yet and could be any of them
+const myDays=(r,m,s)=>{const p=Object.entries(of(r.id)[m]||{}).filter(([,v])=>!s||v===s),a=p.map(([k])=>dd(r,k));return!r.e||a.some(x=>!x.length)?null:[...new Set(a.flat())].sort()};
+const cultOn=(r,k)=>who(r.id).some(m=>{const a=myDays(r,m);return!a||a.includes(k)});
+const byDay=r=>{const ks=kms(r);if(!ks.some(k=>dd(r,k).length))return esc(r.d);const g={};for(const k of ks){const t=dayText(dd(r,k))||(/multi-day/i.test(k)?'Whole event':'');(g[t]??=[]).push([k,dd(r,k)[0]||'z'])}return Object.entries(g).sort((a,b)=>a[1][0][1].localeCompare(b[1][0][1])||b[0].localeCompare(a[0])).map(([t,l])=>`<div>${t||'Day to be confirmed'}: ${esc(l.map(x=>x[0]).join(', '))}</div>`).join('')};
+// what happened in a week, from the members' own history. The same function runs on the site and in the weekly email
+function digest(x) {
+  // x: members {id: doc}, events [{id, n, by, at}], edits {id: doc}, name(raceId), from and to in milliseconds
+  const say = { want: 'interested', ballot: 'in the ballot', in: 'registered', spec: 'spectating' }, out = [];
+  const inside = t => t >= x.from && t < x.to, who = id => (x.members[id] || {}).n || 'A member';
+  for (const id of Object.keys(x.members)) {
+    const m = x.members[id];
+    if (m.gone) continue;
+    if (inside(m.at)) out.push(m.n + ' joined');
+    const g = {};
+    for (const h of (m.h || []).filter(h => inside(h.t)).sort((a, b) => a.t - b.t)) (g[h.r] = g[h.r] || { f: h.f }).last = h;
+    for (const r of Object.keys(g)) {
+      const f = g[r].f, l = g[r].last, race = x.name(r);
+      if (!race || f === l.o && !l.d) continue;
+      const d = l.d ? ' (' + l.d + ')' : '';
+      if (!l.o) out.push(m.n + ' dropped out of ' + race);
+      else if (f && f !== l.o) out.push(m.n + ' went from ' + say[f] + ' to ' + say[l.o] + ' for ' + race + d);
+      else out.push(m.n + (f ? ' changed distance for ' + race + d : ' is ' + say[l.o] + (l.o === 'want' ? ' in ' : l.o === 'spec' ? ' at ' : ' for ') + race + d));
+    }
+  }
+  for (const e of x.events) if (inside(e.at)) out.push(who(e.by) + ' added a new event: ' + (x.name(e.id) || e.n));
+  for (const id of Object.keys(x.edits)) {
+    const e = x.edits[id], race = x.name(id);
+    if (!race || e.del) continue;
+    if (e.add && inside(e.at)) out.push('New race on the calendar: ' + race);
+    else if (e.dc && inside(e.dc.t)) out.push('New date for ' + race);
+  }
+  return out;
+}
+
+// ---------- shared data ----------
+// MD members, RP issue reports, EV events members added, ED admin's changes to races. All four mirror the database
+const CFG=window.CULT_CONFIG||{},READY=!!CFG.apiKey&&!/PASTE/.test(CFG.apiKey),SDK='https://www.gstatic.com/firebasejs/13.5.1/';
+let MD={},RP={},EV={},ED={},VK='',ADM=false,fs=null,db=null,app=null,au=null,offs=[],waiting=false,note='',stale=false,uid='';
+const stable=o=>o&&typeof o==='object'?Array.isArray(o)?'['+o.map(stable)+']':'{'+Object.keys(o).sort().map(k=>k+':'+stable(o[k]))+'}':JSON.stringify(o);
+let drawn='';const sig=()=>stable([MD,RP,EV,ED,locked,admin,waiting,note]);
+const newId=p=>p+Date.now().toString(36)+[...crypto.getRandomValues(new Uint8Array(5))].map(b=>(b%36).toString(36)).join('');
+// only known choices reach the drawing code, whatever the database holds
+const clean=c=>{const o={};c=fix(c&&typeof c==='object'?c:{});for(const[k,,v]of PART){const ok=Array.isArray(v)?v:Object.keys(v);if(ok.includes(c[k]))o[k]=c[k]}if(c.ic==='shoe'||c.ic==='face')o.ic=c.ic;return o};
+function apply(){
+ N=[...Object.entries(EV).map(([id,e])=>({id,...e,w:1,todo:1,k:'Added by a member; details still to be checked'+(e.no?'. '+e.no:'')})),...Object.entries(ED).filter(([,e])=>e.add).map(([id,e])=>({s:'',d:'',id,...e}))];
+ E=ED;rebuild();
+ MALL=Object.entries(MD).sort((a,b)=>(a[1].at||0)-(b[1].at||0)).map(([id,m])=>[id,String(m.n)]);RM=Object.keys(MD).filter(id=>MD[id].gone);people();
+ LK={};for(const id in MD)LK[id]=clean(MD[id].c);
+ S={};for(const id in MD)for(const[r,p]of Object.entries(MD[id].p||{})){const x=race(r);if(!x||!p||typeof p!=='object')continue;const ks=kms(x),o={};for(const[k,v]of Object.entries(p))if(ST[v]){if(k==='*'||k===SP||ks.includes(k))o[k]=v;else o['*']??=v}if(Object.keys(o).length)(S[r]??={})[id]=o}
+ Q=Object.entries(RP).map(([id,q])=>({id,...q})).sort((a,b)=>b.t.localeCompare(a.t)||b.id.localeCompare(a.id))}
+const save=()=>{try{localStorage.raceCalendar=JSON.stringify({F,ME,VK,ADM})}catch{}};
+// someone typing or answering a question isn't interrupted: the new data shows when they finish
+const busy=()=>{const a=document.activeElement,d=$('#dlg');return d.open&&!$('[data-race]',d)||!!$('#pw')||!!a?.matches('#main textarea,#main select,#main input:not([type=checkbox],[type=search])')};
+function refresh(){if(sig()===drawn)return;if(busy()){stale=true;return}stale=false;const a=document.activeElement;if(a?.id==='q'&&view()==='races'){list();drawn=sig();return}
+ const d=$('#dlg'),id=d.open&&$('[data-race]',d)?.dataset.race,y=scrollY,dy=d.scrollTop,t=a?.dataset||{},k=['set','km','part','open','v'].find(k=>k in t),q=k&&`${d.open?'#dlg ':''}[data-${k}="${CSS.escape(t[k])}"]`+['id','k','val'].filter(x=>x in t).map(x=>`[data-${x}="${CSS.escape(t[x])}"]`).join('');
+ draw();scrollTo(0,y);if(id){if(race(id)&&!race(id).del){open(id);d.scrollTop=dy}else d.close()}if(q)$(q)?.focus({preventScroll:true})}
+const settle=()=>setTimeout(()=>{if(stale)refresh()},60);
+document.addEventListener('focusout',settle);$('#dlg').addEventListener('close',settle);
+let tt;function toast(m,bad){const t=$('#toast');t.textContent=m;t.className='box'+(bad?' bad':'');t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,bad?9000:3500)}
+const fail=e=>{console.warn(e);toast(e?.code==='permission-denied'?"That wasn't saved: you don't have access. If the cult password changed, log out and back in.":e?.code==='resource-exhausted'?"The free daily limit has been reached, so nothing can be saved until tomorrow.":"That wasn't saved. Check your connection and try again.",1)};
+const put=p=>{drawn='';Promise.resolve(p).catch(fail)};
+const ref=(c,id)=>c==='edits'?fs.doc(db,'edits',id):fs.doc(db,'vault',VK,c,id);
+const DAY1=864e5;
+// one person's picks for one race, with a line of history for Last Week
+function putPick(id,was){const m=MD[ME];if(!m)return;const o={...(S[id]||{})[ME]},now=st(id,ME)||'',ds=Object.keys(o).filter(k=>o[k]===now&&k!=='*'&&k!=='?'&&k!==SP).join(', ').slice(0,80);
+ m.p={...m.p};if(Object.keys(o).length)m.p[id]=o;else delete m.p[id];
+ m.h=[...(m.h||[]).filter(h=>h.t>Date.now()-22*DAY1),{t:Date.now(),r:id,f:was||'',o:now,d:ds}].slice(-120);
+ put(fs.updateDoc(ref('members',ME),new fs.FieldPath('p',id),m.p[id]||fs.deleteField(),'h',m.h))}
+function putLook(){const m=MD[ME];if(!m)return;m.c=clean(LK[ME]);put(fs.updateDoc(ref('members',ME),{c:m.c}))}
+function putEdit(id,o){if(o)ED[id]=o;else delete ED[id];apply();put(o?fs.setDoc(ref('edits',id),o):fs.deleteDoc(ref('edits',id)))}
+const gather=(q,set)=>fs.onSnapshot(q,s=>{const o={};s.forEach(d=>o[d.id]=d.data());set(o,s)},e=>{console.warn(e);if(e.code==='permission-denied'&&VK)leave('The cult password has changed. Ask for the new one.');else{note="Can't reach the shared calendar right now. You may be looking at an older copy.";refresh()}});
+async function connect(){if(db)return;const[a,f]=await Promise.all([import(SDK+'firebase-app.js'),import(SDK+'firebase-firestore.js')]);app=a.initializeApp(CFG);fs=f;
+ db=f.initializeFirestore(app,{localCache:f.persistentLocalCache({tabManager:f.persistentMultipleTabManager()})});if(CFG.emulator)f.connectFirestoreEmulator(db,'127.0.0.1',8085);
+ gather(f.collection(db,'edits'),o=>{ED=o;note='';apply();refresh()})}
+function join(){waiting=true;for(const o of offs)o();const C=c=>fs.collection(db,'vault',VK,c);
+ offs=[gather(C('members'),(o,s)=>{if(waiting&&s.metadata.fromCache&&s.empty)return;MD=o;waiting=false;note='';if(locked){locked=false;if($('#pw'))$('#main').textContent=''}apply();refresh()}),gather(C('reports'),o=>{RP=o;apply();refresh()}),gather(C('events'),o=>{EV=o;apply();refresh()})]}
+function leave(msg){for(const o of offs)o();offs=[];VK='';MD={};RP={};EV={};waiting=false;locked=true;edit=false;apply();save();$('#dlg').open&&$('#dlg').close();draw();if(msg)toast(msg,1)}
+// the password never leaves the device: this turns it into the address of the private data
+async function keyFor(pw){const t=new TextEncoder,k=await crypto.subtle.importKey('raw',t.encode(pw.normalize('NFKC').trim()),'PBKDF2',false,['deriveBits']),b=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:t.encode('race-calendar/'+CFG.projectId),iterations:300000},k,256);return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function unlock(pw){await connect();const k=await keyFor(pw),d=await fs.getDocFromServer(fs.doc(db,'vault',k));if(!d.exists())return false;VK=k;save();join();return true}
+// ---------- admin ----------
+async function authUp(){await connect();if(au)return;const m=await import(SDK+'firebase-auth.js');au={m,a:m.getAuth(app)};if(CFG.emulator)m.connectAuthEmulator(au.a,'http://127.0.0.1:9095',{disableWarnings:true});await au.a.authStateReady();await isAdmin()}
+async function isAdmin(){const u=au.a.currentUser;uid=u?.uid||'';admin=false;if(u)admin=(await fs.getDocFromServer(fs.doc(db,'admins',u.uid))).exists();ADM=admin;save();return admin}
+async function signIn(){const p=new au.m.GoogleAuthProvider;p.setCustomParameters({prompt:'select_account'});await au.m.signInWithPopup(au.a,p);return isAdmin()}
+async function signOut(){admin=ADM=false;save();if(au)await au.m.signOut(au.a);uid=''}
+const vaults=async()=>{const o=[];(await fs.getDocsFromServer(fs.collection(db,'vault'))).forEach(d=>o.push([d.id,d.data()]));return o.sort((a,b)=>(b[1].at||0)-(a[1].at||0))};
+// admin can always get back in, even if the password is forgotten
+async function adminUnlock(){if(!locked||waiting)return;const v=(await vaults()).find(x=>x[1].ready);if(v){VK=v[0];save();join()}}
+const PRIV=['members','reports','events'];
+async function inBatches(l,f){for(let i=0;i<l.length;i+=200){const b=fs.writeBatch(db);l.slice(i,i+200).forEach(x=>f(b,x));await b.commit()}}
+async function everything(k){const o={};for(const c of PRIV){o[c]={};(await fs.getDocsFromServer(fs.collection(db,'vault',k,c))).forEach(d=>o[c][d.id]=d.data())}return o}
+async function dropVault(k){const all=await everything(k);await fs.deleteDoc(fs.doc(db,'vault',k));for(const c of PRIV)await inBatches(Object.keys(all[c]),(b,id)=>b.delete(fs.doc(db,'vault',k,c,id)))}
+// a new password means a new address: copy everything across, then close the old one
+async function setPassword(pw){const k=await keyFor(pw),old=await vaults();if(old.some(v=>v[0]===k&&v[1].ready))throw Error('That is already the password.');
+ const src=old.find(v=>v[1].ready),all=src?await everything(src[0]):{};await fs.setDoc(fs.doc(db,'vault',k),{ready:false,at:Date.now()});
+ for(const c of PRIV)await inBatches(Object.entries(all[c]||{}),(b,[id,d])=>b.set(fs.doc(db,'vault',k,c,id),d));
+ for(const o of offs)o();offs=[];await fs.setDoc(fs.doc(db,'vault',k),{ready:true,at:Date.now()});for(const v of old)if(v[0]!==k)await dropVault(v[0]);
+ VK=k;locked=true;save();join()}
+async function backup(){const all=await everything(VK),e={};(await fs.getDocsFromServer(fs.collection(db,'edits'))).forEach(d=>e[d.id]=d.data());return{what:'race-calendar-backup',v:1,made:new Date().toISOString(),...all,edits:e}}
+function download(name,o){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o,null,1)],{type:'application/json'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+const goodBackup=o=>o?.what==='race-calendar-backup'&&o.v===1&&[...PRIV,'edits'].every(c=>o[c]&&typeof o[c]==='object'&&!Array.isArray(o[c]));
+async function restore(o){const now=await backup();for(const c of[...PRIV,'edits']){const gone=Object.keys(now[c]).filter(id=>!(id in o[c]));await inBatches(Object.entries(o[c]),(b,[id,d])=>b.set(ref(c,id),d));await inBatches(gone,(b,id)=>b.delete(ref(c,id)))}}
+
+const V={races:'Races',calendar:'Calendar',pending:'Pending info',club:'Cult',weekly:'Last Week',profile:'Profile',user:'Select user',admin:'Admin'};
+const view=()=>{const v=V[location.hash.slice(1)]?location.hash.slice(1):'races';return!locked&&!M.some(m=>m[0]===ME)&&v!=='admin'?'user':v};
+const when=r=>!r.s?'Date to come':r.e?(r.s.slice(0,7)===r.e.slice(0,7)?D(r.s).getDate():sh(r.s))+' to '+sh(r.e):f(D(r.s),{weekday:'short',day:'numeric',month:'short'});
+const mark=s=>s==='want'?`<span class="dk">${ic(s)}</span><span class="ph emo" aria-hidden="true">🤔</span>`:ic(s);
+const bt=(r,k,s,on)=>`<button class="box s-${s}" data-set="${s}" data-k="${esc(k)}" data-id="${r.id}" aria-pressed="${on}" aria-label="${ST[s]}" title="${ST[s]}">${mark(s)}<span class="tx">${s==='ballot'?'Ballot':ST[s]}</span></button>`;
+// one Interested button until somebody is keen, then every distance opens up
+const pick=r=>{const o=of(r.id)[ME]||{};return Object.keys(o).some(k=>k!=='*'&&k!==SP)?'':`<div class="pick" role="group" aria-label="${esc(nm(ME))}'s status for ${esc(r.n)}">${bt(r,'*','want',o['*']==='want')}${watchable(r)&&(!who(r.id).length||!kms(r).length)?bt(r,SP,'spec',!!o[SP]):''}</div>`};
+// distances someone has picked, or that were clicked open, get their own row; the rest share one line
+const OPEN=new Set();
+const dist=r=>{if(locked||!who(r.id).length||!kms(r).length)return'';const o=of(r.id)[ME]||{},ks=kms(r),out=ks.filter(k=>k==='?'||ks.length===1||OPEN.has(r.id+'|'+k)||M.some(([m])=>(of(r.id)[m]||{})[k])),rest=ks.filter(k=>!out.includes(k)),fans=M.filter(([m])=>(of(r.id)[m]||{})[SP]),chip=watchable(r)&&!fans.length;
+ return`<div class="dist">${out.map(k=>`<div class="km" role="group" aria-label="${esc(r.n)}, ${esc(lab(k))}"><strong>${esc(lab(k))}${dd(r,k).length?`<small>${dayText(dd(r,k))}</small>`:''}</strong><span class="mates">${M.filter(([m])=>(of(r.id)[m]||{})[k]).map(([m,n])=>`<span title="${esc(n)}: ${ST[of(r.id)[m][k]]}">${face(m)}</span>`).join('')}</span><div class="pick">${RUN.filter(s=>s!=='ballot'||r.b&&(!r.bd||r.bd.includes(k)||!kms(r).some(x=>r.bd.includes(x)))||o[k]===s).map(s=>bt(r,k,s,o[k]===s)).join('')}</div></div>`).join('')}${fans.length?`<div class="km" role="group" aria-label="${esc(r.n)}, spectating"><strong>Spectating</strong><span class="mates">${fans.map(([m,n])=>`<span title="${esc(n)}: Spectating">${face(m)}</span>`).join('')}</span><div class="pick">${bt(r,SP,'spec',!!o[SP])}</div></div>`:''}${rest.length||chip?`<div class="km more" role="group" aria-label="${esc(r.n)}, ${!rest.length?'not running':out.length?'other distances':'distances'}"><strong>${!rest.length?'Not running?':out.length?'Other distances':'Distances'}</strong><div class="pick">${rest.map(k=>`<button class="box" data-km="${esc(k)}" data-id="${r.id}">${esc(lab(k))}${dd(r,k).length?`<small>${dd(r,k).map(x=>f(D(x),{weekday:'short'})).join(' and ')}</small>`:''}</button>`).join('')}${chip?bt(r,SP,'spec',false):''}</div></div>`:''}${o['*']&&o['*']!=='want'?`<p class="meta">You're marked ${ST[o['*']].toLowerCase()}. Pick your distance above.</p>`:''}</div>`};
+const mates=r=>{const w=who(r.id);return locked||!w.length?'<div class="mates"></div>':`<div class="mates" title="${esc(w.map(m=>nm(m)+': '+mine(r.id,m)).join(', '))}">${w.slice(0,4).map(m=>face(m)).join('')}<small>${w.length>4?'+'+(w.length-4):''}</small></div>`};
+const tag=r=>(r.t?` <span class="tag">${esc(r.t)}</span>`:'')+(r.b&&r.bq?' <span class="tag">2027 ballot not confirmed</span>':'')+(r.by&&!locked?` <span class="tag">Added by ${esc(nm(r.by))}</span>`:'');
+const soon=r=>(r.w?`<span class="tag">Details pending</span> `:'')+(r.c&&days(r.c)>=0&&days(r.c)<=60?`<span class="flag">${r.b?'Ballot closes':'Entries close'} ${sh(r.c)}</span>`:'');
+// phone rows: every picked distance with the people in it; people with no distance yet share the last line
+// full-sized line-up, runners then spectators: 16 at most, then a count, so a popular race stays one row tall
+const crew=r=>{const all=who(r.id),fan=m=>st(r.id,m)==='spec',w=[...all.filter(m=>!fan(m)),...all.filter(fan)],n=w.length>16?15:w.length;return`<div class="crew${n>8?' many':''}${n<w.length?' more':''}" aria-hidden="true">${w.slice(0,n).map((m,i)=>`<span${i&&fan(m)&&!fan(w[i-1])?' class="fan"':''} title="${esc(nm(m))}">${cfg(m).ic==='shoe'?shoeIcon(cfg(m),1.5):avatar(cfg(m),3,1)}</span>`).join('')}${n<w.length?`<small>+${w.length-n}</small>`:''}</div>`};
+const whoRows=r=>{const w=who(r.id);if(locked||!w.length)return'';const ks=kms(r),at=(m,k)=>(of(r.id)[m]||{})[k],rank=s=>ALLST.indexOf(s);
+ const line=(k,t,sm)=>{const l=w.filter(m=>at(m,k)).sort((a,b)=>rank(at(a,k))-rank(at(b,k)));if(!l.length)return'';
+  return`<div class="wl${k==='*'?' un':''}"><b>${esc(t)}${sm?`<small>${sm}</small>`:''}</b><div class="wn">${l.map(m=>`<span class="p c-${at(m,k)}" aria-label="${esc(nm(m))}: ${ST[at(m,k)]}">${mark(at(m,k))}<span class="${m===ME?'you':''}" style="color:var(--ink)">${m===ME?'You':esc(nm(m))}</span></span>`).join('')}</div></div>`};
+ const free=ks.filter(k=>k!=='?'&&!w.some(m=>at(m,k)));
+ return`<div class="ph who">${ks.map(k=>line(k,k==='?'?'Distance to come':k,dd(r,k).map(x=>f(D(x),{weekday:'short'})).join(' and '))).join('')}${line('*','No distance yet')}${line(SP,'Spectating')}${free.length?`<div class="also">Also ${esc(free.map(k=>k[0].toLowerCase()+k.slice(1)).join(', '))}</div>`:''}${crew(r)}</div>`};
+const row=r=>{const own=view()==='profile'&&!locked&&r.e&&myDays(r,ME);return`<div class="race${view()!=='profile'&&dist(r)?' open':''}"><div class="day${!own&&r.s&&r.from!==r.s?' now':''}"><b>${!r.s?'?':own?D(own[0]).getDate():r.from!==r.s?'Now':D(r.s).getDate()}</b><span>${own?f(D(own[0]),{month:'short'}):r.e?'to '+sh(r.e):r.s?f(D(r.s),view()==='calendar'||view()==='races'&&F.o==='date'?{weekday:'short'}:{month:'short'}):'2027'}</span></div><div><button class="name" data-open="${r.id}">${esc(r.n)}</button>${tag(r)}<div class="meta">${esc([r.p,r.st].filter(Boolean).join(', '))}</div>${view()==='pending'?`<div class="need">${esc(r.k)}</div>`:`${view()==='profile'?`<div class="mine">${esc(mine(r.id,ME))}</div>`:!locked&&who(r.id).length?'':`<div class="meta dfull">${byDay(r)||'Distances to be confirmed'}</div>`}${view()==='profile'||!locked&&who(r.id).length?'':`<div class="ph meta"><span class="dline">${esc(r.d||'Distances to be confirmed')}</span></div>`}${soon(r)}`}</div>${mates(r)}${whoRows(r)}${locked?'':view()==='profile'?`<div class="pick"><button class="box" data-open="${r.id}">Change</button></div>`:pick(r)}${view()==='profile'?'':dist(r)}</div>`};
+// smaller events wait in a closed section until someone in the cult picks one; when locked, picks stay private
+const SMO=new Set(),tiny=r=>r.sm&&(locked||!who(r.id).length);
+const group=(l,k,op)=>{const b=l.filter(tiny);return l.filter(r=>!tiny(r)).map(row).join('')+(b.length?`<details class="small" data-sk="${k}"${op||SMO.has(k)?' open':''}><summary><b>Smaller events</b><span>${b.length}</span></summary>${b.map(row).join('')}</details>`:'')};
+function list(){
+ const q=F.q.trim().toLowerCase(),b=DIST[F.d];
+ let a=up.filter(r=>(F.g==='All'||r.g===F.g)&&(!q||(r.n+' '+r.p+' '+r.st).toLowerCase().includes(q))&&(!F.d||r.k2.some(k=>k>=b[1]&&k<=b[2]))&&(!F.m||r.from.slice(0,7)===F.m)&&(!F.mine||locked||st(r.id,ME)));
+ const by={date:(x,y)=>x.from.localeCompare(y.from),name:(x,y)=>x.n.localeCompare(y.n),long:(x,y)=>y.max-x.max,pop:(x,y)=>who(y.id).length-who(x.id).length}[F.o];
+ a.sort((x,y)=>by(x,y)||x.from.localeCompare(y.from));
+ const hit=!!(q||F.d||F.mine&&!locked),by2=new Map;for(const r of a){const m=F.o==='date'?mon(r.from):'';by2.set(m,[...by2.get(m)||[],r])}
+ let h='';for(const[m,l]of by2)h+=(m?`<h2 class="lane"><span>${m}</span></h2>`:'')+group(l,m||'all',hit);
+ $('#list').innerHTML=h||'<p class="empty">No races match. Try clearing a filter.</p>';$('#n2').textContent=$('.count').textContent=a.length+(a.length===1?' race':' races');return a.length}
+const fn=()=>[F.d,F.m,F.o!=='date'].filter(Boolean).length;
+const opt=(o,v)=>o.map(([k,t])=>`<option value="${k}"${k===v?' selected':''}>${esc(t)}</option>`).join('');
+const P={
+races(){const ms=[...new Set(up.map(r=>r.from.slice(0,7)))].sort();
+ $('#main').innerHTML=`<div class="tools"><label>Search<input class="box" id="q" type="search" placeholder="Race or town" value="${esc(F.q)}"></label><label>Distance<select class="box" id="d">${opt(Object.entries(DIST).map(([k,v])=>[k,v[0]]),F.d)}</select></label><label>Month<select class="box" id="m">${opt([['','Any month'],...ms.map(m=>[m,mon(m+'-01')])],F.m)}</select></label><label>Sort by<select class="box" id="o">${opt([['date','Date'],['name','Name'],['long','Longest distance'],...(locked?[]:[['pop','Most cult interest']])],F.o)}</select></label><button class="btn box ph" data-filt>Filter${fn()?' ('+fn()+')':''}</button></div>
+ <div class="tabs">${['All','Victoria','Interstate','World Majors'].map(g=>`<button class="btn box" data-g="${g}" aria-pressed="${F.g===g}">${g}</button>`).join('')}${locked?'':`<button class="btn box" data-mine aria-pressed="${F.mine}">My races</button><button class="btn box go" data-addev>Add event</button>`}<span class="count" role="status"></span></div><div class="ph"><div class="sum"><span id="n2"></span>${locked?'':'<button data-addev>Add event</button>'}</div></div><div id="list"></div>`;
+ for(const i of['q','d','m','o'])$('#'+i).addEventListener('input',e=>{F[i]=e.target.value;save();list()});list()},
+pending(){const w=up.filter(r=>r.w).sort((a,b)=>a.from.localeCompare(b.from));
+ $('#main').innerHTML=`<p>These races are on our radar but still missing something. Each moves up to the main list, or loses its label, once the organiser confirms.</p><h2 class="lane"><span>Waiting on a date</span><span>${U.length}</span></h2>${U.map(row).join('')}<h2 class="lane"><span>Date set, details to check</span><span>${w.length}</span></h2>${group(w,'pending')}${locked?'':`<h2 class="lane"><span>Reported issues</span><span>${Q.length}</span></h2>${Q.map(q=>`<div class="rep"><div><strong>${esc(q.r&&race(q.r)?race(q.r).n:'Not listed, or whole site')}</strong> <span class="tag">${esc(q.k)}</span><p>${esc(q.x)}</p><span class="meta">${esc(nm(q.m))}, ${sh(q.t)}</span></div>${admin?`<button class="btn box" data-fixed="${esc(q.id)}">Mark fixed</button>`:''}</div>`).join('')||'<p class="empty">No open reports. Spotted something wrong? Use Report issue at the top.</p>'}`}`},
+calendar(){const[y,m]=cal.split('-').map(Number),n=new Date(y,m,0).getDate(),lead=(new Date(y,m-1,1).getDay()+6)%7,cult=cultOnly&&!locked,pool=cult?R.filter(r=>who(r.id).length):R;let c='';
+ const on=k=>pool.filter(r=>(!cult||cultOn(r,k))&&r.s<=k&&(r.e||r.s)>=k&&!(r.e&&(D(r.e)-D(r.s))/864e5>7)).sort((a,b)=>tiny(a)?tiny(b)?0:1:tiny(b)?-1:0);
+ for(let i=0;i<Math.ceil((lead+n)/7)*7;i++){const d=i-lead+1;if(d<1||d>n){c+='<div class="cell off"></div>';continue}const k=cal+'-'+String(d).padStart(2,'0'),a=on(k);
+ const hot=!locked&&a.some(r=>cultOn(r,k));c+=a.length?`<button class="cell${k===TODAY?' today':''}${hot?' hot':''}" data-day="${k}" aria-pressed="${pickDay===k}" aria-label="${sh(k)}, ${a.length} race${a.length>1?'s':''}${hot?', picked by the Cult':''}"><strong>${d}</strong>${a.slice(0,2).map(r=>`<em>${esc(r.n)}</em>`).join('')}${a.length>2?`<em>+${a.length-2} more</em>`:''}<i>${a.slice(0,6).map(()=>'<u></u>').join('')}</i></button>`:`<div class="cell${k===TODAY?' today':''}"><strong>${d}</strong></div>`}
+ const a=pickDay.startsWith(cal)?on(pickDay):pool.filter(r=>r.s.startsWith(cal)),picked=pickDay.startsWith(cal);
+ $('#main').innerHTML=`<div class="calhead"><button class="btn box" data-mv="-1" aria-label="Previous month">Back</button><h2>${mon(cal+'-01')}</h2><button class="btn box" data-mv="1" aria-label="Next month">Next</button></div>${locked?'':`<label class="only"><input type="checkbox" id="cult" ${cultOnly?'checked':''}>Only Cult races</label>`}<div class="grid">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<div class="dow">${d}</div>`).join('')}${c}</div><h2 class="lane"><span${picked?' class="plain"':''}>${picked?f(D(pickDay),{weekday:'long',day:'numeric',month:'long'}):(cult?'Cult races in ':'All of ')+f(D(cal+'-01'),{month:'long'})}</span></h2>${group(a,'cal'+cal,picked)||`<p class="empty">${cult?`No one in the Cult has picked a race ${picked?'on this day':'this month'} yet. Untick Only Cult races to see them all.`:'No races listed this month yet.'}</p>`}`;$('#cult')?.addEventListener('change',e=>{cultOnly=e.target.checked;const y=scrollY;P.calendar();scrollTo(0,y);$('#cult').focus({preventScroll:true})})},
+club(){if(locked)return gate();
+ $('#main').innerHTML=`<div class="club">${M.map(([id,n])=>{const a=[...up,...U].filter(r=>st(r.id,id)).sort((x,y)=>x.from.localeCompare(y.from));return`<article class="box"><div class="mhead">${avatar(cfg(id),5,1)}<div><h3>${esc(n)}</h3><span class="meta">${a.filter(r=>st(r.id,id)==='in').length} registered${(n=>n?`, ${n} spectating`:'')(a.filter(r=>(of(r.id)[id]||{})[SP]).length)}</span></div></div><ul>${a.map(r=>`<li><span class="c-${st(r.id,id)}" title="${ST[st(r.id,id)]}">${mark(st(r.id,id))}</span><span><button class="name" style="font-size:15px" data-open="${r.id}">${esc(r.n)}</button><br><span class="meta">${when(r)}, ${mine(r.id,id)}</span></span></li>`).join('')||'<li class="meta">Nothing picked yet</li>'}</ul></article>`}).join('')}</div>`},
+weekly(){if(locked)return gate();
+ const T=s=>up.reduce((n,r)=>n+(s==='spec'?M.filter(([m])=>(of(r.id)[m]||{})[SP]):who(r.id,s)).length,0),top=up.filter(r=>who(r.id).length).sort((a,b)=>who(b.id).length-who(a.id).length).slice(0,6),cl=up.filter(r=>r.c&&days(r.c)>=0&&days(r.c)<=60).sort((a,b)=>a.c.localeCompare(b.c));
+ $('#main').innerHTML=`<div class="mail box"><header><h2>Last Week</h2>${f(LW[0],WD)} to ${f(LW[1],{...WD,year:'numeric'})}</header><div>
+ <h3 style="margin-top:0">What moved</h3><ul>${digest({members:MD,events:Object.entries(EV).map(([id,e])=>({id,...e})),edits:ED,name:id=>race(id)?.n,from:+LW[0],to:+new Date(LW[1].getFullYear(),LW[1].getMonth(),LW[1].getDate()+1)}).map(t=>`<li>${esc(t)}</li>`).join('')||'<li>No changes last week</li>'}${Q.length?`<li>${Q.length} open issue report${Q.length>1?'s':''}</li>`:''}</ul>
+ ${todos().length?`<h3>To do</h3>${todoList()}`:''}<h3>Where it's at</h3><div class="big">${Object.keys(ST).map(s=>`<div class="c-${s}"><b>${T(s)}</b>${ST[s]}</div>`).join('')}</div>
+ <h3>Most popular</h3>${top.map(r=>{const w=who(r.id).length;return`<div class="bar"><div>${esc(r.n)}</div><span>${Object.keys(ST).map(s=>`<u class="c-${s}" style="background:currentColor;width:${who(r.id,s).length*100/(M.length||1)}%"></u>`).join('')}</span><b>${w}</b></div>`}).join('')||'<p class="meta">Nobody has picked a race yet</p>'}
+ <h3>Closing soon</h3><ul>${cl.map(r=>`<li>${esc(r.n)}: ${r.b?'ballot':'entries'} close${r.b?'s':''} ${sh(r.c)}</li>`).join('')||'<li>Nothing in the next 60 days</li>'}</ul></div></div><p class="note" style="text-align:center">Covers the Monday to Sunday just gone. The totals are as of now.</p>`}};
+const PART=[['hs','Hair',HAIR],['h','Hair colour',HUE],['k','Skin',SKIN],['hat','Headwear',HAT],['hc','Headwear colour',WEAR],['gl','Glasses',GLASS],['gc','Frame colour',FRAME],['gn','Lens colour',LENSN],['x','Facial hair',EXTRA],['top','Top',TOP],['rs','Which race',RACE],['t','Top colour',WEAR],['bt','Bottoms',BOT],['so','Bottoms colour',WEAR],['ss','Shoes',SHOE],['sh','Shoe colour',WEAR],['s2','Second shoe colour',['orig',...WEAR]]];
+// which rows show for this character
+const shown=(k,c)=>!(k==='rs'&&c.top!=='race'||k==='t'&&c.top==='race'||k==='hc'&&c.hat==='none'||(k==='sh'||k==='s2')&&c.ss==='bare'||k==='gc'&&c.gl==='none'||k==='gn'&&!['shades','shield','wrap'].includes(c.gl)||k==='h'&&c.hs==='bald'&&c.x!=='beard'&&c.x!=='tash');
+const TINT=[['blue','Blue','#0d1b3e'],['white','White','#fff'],['black','Black','#000']];
+let tint='blue';try{if(TINT.some(t=>t[0]===localStorage.raceLook))tint=localStorage.raceLook}catch{}
+document.documentElement.dataset.look=tint;
+let edit=false,cultOnly=true;
+const maker=()=>{const c=cfg(ME);return`<div class="maker"><div class="stage">${avatar(c,9,1)}<div class="go2"><button class="btn box go" data-edit>Choose this character</button><button class="btn box" data-rand>Surprise me</button><div class="icon" role="group" aria-labelledby="icl"><strong id="icl">Small icon</strong><div>${[['face','Face',avatar(c,3)],['shoe','Shoe',shoeIcon(c,2)]].map(([k,n,a])=>`<button class="btn box" data-part="ic" data-val="${k}" aria-pressed="${(c.ic||'face')===k}">${a}${n}</button>`).join('')}</div><small>Shows beside the races you pick</small></div></div></div><div class="parts">${PART.filter(([k])=>shown(k,c)).map(([k,t,v])=>`<div role="group" aria-label="${t}"><strong>${t}</strong>${k==='ss'?shoeRows(c):k==='s2'?toneRow(c):`<div class="opts">${Array.isArray(v)?v.map((x,i)=>`<button class="sw" data-part="${k}" data-val="${x}" aria-pressed="${c[k]===x}" aria-label="${t} ${i+1}" style="--c:${x}"></button>`).join(''):Object.entries(v).map(([x,n])=>`<button class="btn box" data-part="${k}" data-val="${x}" aria-pressed="${(k==='gn'?lensOf(c):c[k])===x}">${n}</button>`).join('')}</div>`}</div>`).join('')}</div></div>`};
+P.profile=()=>{if(locked)return gate();
+ const a=[...up,...U].filter(r=>st(r.id,ME)).sort((x,y)=>x.from.localeCompare(y.from)),by=s=>a.filter(r=>s==='spec'?(of(r.id)[ME]||{})[SP]:st(r.id,ME)===s),done=R.filter(r=>(r.e||r.s)<TODAY&&st(r.id,ME)==='in');
+ const sec=(t,l,e)=>l.length||e?`<h2 class="lane"><span>${t}</span><span>${l.length}</span></h2>${l.map(row).join('')||`<p class="empty">${e}</p>`}`:'';
+ $('#main').innerHTML=`<div class="me">${avatar(cfg(ME),6,1)}<div class="info"><h2>${esc(nm(ME))}</h2><div class="big">${ALLST.map(s=>`<div class="c-${s}"><b>${by(s).length}</b>${ST[s]}</div>`).join('')}</div></div><div class="acts">${edit?'':'<button class="btn box" data-edit>Customise character</button>'}<button class="btn box" data-v="user">Switch user</button><button class="quiet" data-out>Log out</button></div></div>${edit?maker():''}<div class="tint" role="group" aria-label="Site colours"><strong>Site colours</strong>${TINT.map(([k,n,c])=>`<button class="btn box" data-tint="${k}" aria-pressed="${tint===k}"><i style="--c:${c}"></i>${n}</button>`).join('')}</div>${sec('Registered',by('in'),'Not registered for anything yet. Find a race and press Registered.')}${sec('In the ballot',by('ballot'))}${sec('Interested',by('want'))}${sec('Spectating',by('spec'))}${sec('Finished',done)}`};
+let look=0;
+P.user=()=>{if(locked)return gate();
+ $('#main').innerHTML=`<h2 class="lane" style="margin-top:0"><span>Who's running?</span></h2>${M.length?'':'<p class="empty">Nobody here yet. Be the first to add your name below.</p>'}<div class="users">${M.map(([id,n])=>`<button class="box" data-me="${esc(id)}" aria-pressed="${id===ME}">${avatar(cfg(id),5,1)}<span>${esc(n)}</span></button>`).join('')}</div>
+ <h2 class="lane"><span>New here?</span></h2><form id="add"><label>Your name<input class="box" id="newname" maxlength="20" autocomplete="off" required></label><div class="looks" role="group" aria-label="Pick a runner">${LOOKS.map((l,i)=>`<button type="button" class="box" data-look="${i}" aria-pressed="${i===look}" aria-label="Runner ${i+1}">${avatar(from(l),4,1)}</button>`).join('')}</div><button class="btn box go">Add me</button><p id="adderr" class="flag" role="alert"></p></form>`;
+ $('#add').addEventListener('submit',e=>{e.preventDefault();const n=$('#newname').value.trim().replace(/\s+/g,' ');if(!n)return;if(MALL.some(m=>m[1].toLowerCase()===n.toLowerCase())){$('#adderr').textContent=n+' is already on the list. Pick that name above, or add an initial.';return}
+  const id=newId('m'),m={n,k:look,c:{},p:{},h:[],at:Date.now()};MD[id]=m;ME=id;save();apply();put(fs.setDoc(ref('members',id),m));edit=true;if(location.hash==='#profile')draw();else location.hash='profile'})};
+function gate(){if(waiting){$('#main').innerHTML='';return}$('#main').innerHTML=`<form class="box" style="max-width:420px;margin:30px auto;padding:22px"><h2 style="font-size:28px">Cult members only</h2><p style="margin:8px 0 14px">Enter the cult password to see who's running and add your own races.</p><label>Cult password<input class="box" id="pw" type="password" autocomplete="current-password" required></label><p id="pwerr" class="flag" role="alert"></p><button class="btn box go" style="margin-top:12px">Unlock</button></form>`;$('#pw').focus({preventScroll:true});
+ $('#main form').addEventListener('submit',async e=>{e.preventDefault();const b=$('#main form button'),say=t=>{if($('#pwerr'))$('#pwerr').textContent=t;b.disabled=false;b.textContent='Unlock'};if(!READY)return say("The shared calendar isn't connected yet.");b.disabled=true;b.textContent='Checking\u2026';$('#pwerr').textContent='';try{if(!await unlock($('#pw').value))say("That isn't the cult password.")}catch(x){console.warn(x);say("Can't reach the shared calendar. Check your connection and try again.")}})}
+function open(id){const r=race(id),d=$('#dlg'),w=who(id);
+ d.innerHTML=`<button class="btn box x" data-close data-race="${esc(r.id)}">Close</button><h2 style="padding-right:90px">${esc(r.n)}</h2>${tag(r)}<p class="meta">${when(r)} ${r.s?D(r.s).getFullYear():''}${r.s&&days(r.s)>0?`, ${days(r.s)} days away`:''}</p><dl><dt>Where</dt><dd>${esc([r.p,r.st].filter(Boolean).join(', '))}</dd><dt>Distances</dt><dd>${byDay(r)||'To be confirmed'}</dd>${r.x?`<dt>Entry</dt><dd>${esc(r.x)}</dd>`:''}${r.k?`<dt>${r.w?'To check':'Note'}</dt><dd>${esc(r.k)}</dd>`:''}</dl>${locked?'':`<h3 class="luh">Cult</h3>${w.length?`<div class="lineup">${w.map(m=>`<figure>${avatar(cfg(m),4,1)}<figcaption><b>${esc(nm(m))}</b>${esc(mine(id,m))}</figcaption></figure>`).join('')}</div>`:'<p class="meta">Nobody yet</p>'}`}${locked?'':pick(r)+dist(r)}<div class="row">${r.l?`<a class="btn box" style="background:var(--track);color:#fff" href="${esc(r.l)}" target="_blank" rel="noopener">Race website</a>`:''}${locked?'':`<button class="btn box" data-report="${r.id}">Report issue</button>`}${admin?`<button class="btn box" data-er="${r.id}">Edit race</button>`:''}</div>`;
+ if(!d.open)d.showModal()}
+const KIND=['Wrong date','Wrong distances','Missing information','Broken link','Cancelled or postponed','Race not listed','Something else'];
+// events members add: shown straight away as pending, with a to-do for the admin until it is marked done
+const todos=()=>[...R,...U].filter(r=>r.todo);
+const prompt4=r=>['Please research this running event and draft its calendar entry.','','Event: '+r.n,r.s?'Date: '+(r.e?r.s+' to '+r.e:r.s):'Date: not known',r.p||r.st?'Place: '+[r.p,r.st].filter(Boolean).join(', '):'',r.d?'Distances: '+r.d:'',r.l?'Website: '+r.l:'',r.no?'Notes: '+r.no:'','',"Check the organiser's own website. Give me the official name, date, place, distances (and the day for each one if it runs over several days), entry or ballot details with closing dates, and the website link. Say what you could not confirm instead of guessing."].filter((x,i,a)=>x||a[i-1]).join('\n');
+const todoList=()=>todos().map(r=>`<div class="rep todo"><div><strong>Fill in details: ${esc(r.n)}</strong> <span class="tag">Added by ${esc(nm(r.by))}</span><div class="meta">${when(r)}${r.p?', '+esc(r.p):''}</div><label>Prompt for Claude<textarea class="box" id="pr-${esc(r.id)}" rows="6" readonly>${esc(prompt4(r))}</textarea></label></div><div class="acts"><button class="btn box go" data-cp="${esc(r.id)}">Copy prompt</button>${admin?`<button class="btn box" data-er="${esc(r.id)}">Edit event</button><button class="btn box" data-did="${esc(r.id)}">Mark done</button>`:''}</div></div>`).join('');
+function addEvent(){if(locked)return gate();const d=$('#dlg'),F2=(k,t,o='')=>`<label>${t}<input class="box" id="n-${k}" ${o}></label>`;
+ d.innerHTML=`<button class="btn box x" data-close>Close</button><h2 style="padding-right:90px">Add an event</h2><form id="ae"><p class="note">Only the name is needed. It will show as added by ${esc(nm(ME))}.</p>${F2('n','Event name','required maxlength="90" autocomplete="off"')}<div class="two">${F2('s','Date, if you know it','type="date"')}${F2('e','Last day, if longer','type="date"')}${F2('p','Town or place','maxlength="80"')}${F2('st','State or country','maxlength="30" value="VIC"')}</div>${F2('d','Distances, separated by commas','maxlength="200" placeholder="Half marathon, 10km, 5km"')}${F2('l','Website','maxlength="300" placeholder="https://"')}<label>Anything else?<textarea class="box" id="n-no" rows="2" maxlength="300"></textarea></label><p id="aeerr" class="flag" role="alert"></p><button class="btn box go">Add event</button></form>`;
+ if(!d.open)d.showModal();$('#ae').addEventListener('submit',ev=>{ev.preventDefault();const o={};for(const k of['n','s','e','p','st','d','l','no'])o[k]=$('#n-'+k).value.trim();
+  if(o.l&&!/^[a-z][a-z0-9+.-]*:/i.test(o.l))o.l='https://'+o.l;if(o.e===o.s)o.e='';o.d=o.d.split(',').map(t=>t.trim()).filter((t,i,a)=>t&&a.indexOf(t)===i).join(', ');
+  const flat=t=>t.toLowerCase().replace(/[^a-z0-9]/g,''),dup=[...R,...U].find(r=>flat(r.n)===flat(o.n)&&(!o.s||!r.s||r.s===o.s));
+  const bad=!o.n?'Give the event a name.':dup?dup.n+' is already on the calendar.':o.e&&(!o.s||o.e<o.s)?'The last day must be on or after the first day.':o.s&&(o.e||o.s)<TODAY?'That date has already passed.':o.l&&!/^https?:\/\//i.test(o.l)?'The website must start with https://':'';if(bad)return $('#aeerr').textContent=bad;
+  const id=newId('r');EV[id]={...o,g:/^vic(toria)?$/i.test(o.st)?'Victoria':'Interstate',by:ME,at:Date.now()};put(fs.setDoc(ref('events',id),EV[id]));apply();draw();
+  d.innerHTML=`<h2>Event added</h2><p>${esc(o.n)} is now ${o.s?'on the calendar':'under Pending info until it has a date'}. It's also on the admin to-do list, so the details can be checked.</p><div class="row"><button class="btn box go" data-open="${id}">See the event</button><button class="btn box" data-close>Done</button></div>`})}
+// phone sheets
+function filt(){const ms=[...new Set(up.map(r=>r.from.slice(0,7)))].sort(),d=$('#dlg'),s=(i,t,o)=>`<label>${t}<select class="box" id="f-${i}">${opt(o,F[i])}</select></label>`,say=()=>{$('#fgo').textContent='Show '+$('#n2').textContent};
+ d.innerHTML=`<button class="btn box x" data-close>Close</button><h2>Filter races</h2><div class="fl">${s('d','Distance',Object.entries(DIST).map(([k,v])=>[k,v[0]]))}${s('m','Month',[['','Any month'],...ms.map(m=>[m,mon(m+'-01')])])}${s('o','Sort by',[['date','Date'],['name','Name'],['long','Longest distance'],...(locked?[]:[['pop','Most cult interest']])])}<div class="row"><button class="btn box" data-fclr>Clear</button><button class="btn box go" id="fgo" data-close></button></div></div>`;
+ if(!d.open)d.showModal();say();for(const i of['d','m','o'])$('#f-'+i).addEventListener('input',e=>{F[i]=e.target.value;save();P.races();say()})}
+function menu(){const d=$('#dlg'),n=up.filter(r=>r.w).length+U.length;
+ d.innerHTML=`<button class="btn box x" data-close>Close</button><h2>More</h2><div class="menu"><button data-v="weekly">Last Week</button><button data-v="pending">Pending info <small>${n} races</small></button><button data-report="">Report issue</button><button ${admin?'data-v="admin"':'data-adminin'}>Admin</button>${locked?'<button data-lk>Unlock <small>Cult members only</small></button>':''}</div>`;
+ if(!d.open)d.showModal()}
+function report(id=''){if(locked)return gate();const d=$('#dlg');
+ d.innerHTML=`<button class="btn box x" data-close>Close</button><h2 style="padding-right:90px">Report an issue</h2><form id="rep"><label>Race<select class="box" id="rrace">${opt([['','Not listed, or about the whole site'],...[...R,...U].sort((a,b)=>a.n.localeCompare(b.n)).map(r=>[r.id,r.n])],id)}</select></label><label>What's wrong?<select class="box" id="rkind">${opt(KIND.map(k=>[k,k]),id?KIND[2]:KIND[5])}</select></label><label>Details<textarea class="box" id="rtext" rows="4" maxlength="500" required placeholder="What should it say? A link helps."></textarea></label><button class="btn box go">Send report</button></form>`;
+ if(!d.open)d.showModal();$('#rep').addEventListener('submit',e=>{e.preventDefault();const x=$('#rtext').value.trim();if(!x)return;const id=newId('q');RP[id]={r:$('#rrace').value,k:$('#rkind').value,x,m:ME,t:key(new Date())};put(fs.setDoc(ref('reports',id),RP[id]));apply();draw();d.innerHTML='<h2>Thanks, report added</h2><p>You can follow it under Reported issues on the Pending info page.</p><div class="row"><button class="btn box go" data-close>Done</button></div>'})}
+P.admin=()=>{if(!admin)return login();if(locked)return firstRun();
+ const gone=ALL.filter(r=>r.del),q=AQ.toLowerCase(),l=[...R,...U].filter(r=>!q||(r.n+' '+r.p).toLowerCase().includes(q)).sort((a,b)=>a.n.localeCompare(b.n));
+ $('#main').innerHTML=`<div class="tabs"><button class="btn box go" data-er="">Add a race</button><button class="btn box" data-adminout>Leave admin</button></div><p class="note" style="margin-top:12px">Changes here show for everyone straight away.</p>
+ <h2 class="lane"><span>Reported issues</span><span>${Q.length}</span></h2>${Q.map(q=>`<div class="rep"><div><strong>${esc(q.r&&race(q.r)?race(q.r).n:'Not listed, or whole site')}</strong> <span class="tag">${esc(q.k)}</span><p>${esc(q.x)}</p><span class="meta">${esc(nm(q.m))}, ${sh(q.t)}</span></div><div class="acts">${q.r&&race(q.r)&&!race(q.r).del?`<button class="btn box" data-er="${esc(q.r)}">Edit race</button>`:''}<button class="btn box" data-fixed="${esc(q.id)}">Mark fixed</button></div></div>`).join('')||'<p class="empty">No open reports.</p>'}
+ <h2 class="lane"><span>To do</span><span>${todos().length}</span></h2>${todoList()||'<p class="empty">Nothing to do. Events that members add will show up here.</p>'}
+ <h2 class="lane"><span>Members</span><span>${M.length}</span></h2>${M.map(([id,n])=>`<div class="rep"><div class="mhead" style="margin:0;flex:1">${face(id,3)}<input class="box" id="mn-${esc(id)}" data-mn="${esc(id)}" maxlength="20" value="${esc(n)}" aria-label="Name for ${esc(n)}"></div>${M.length?`<button class="btn box" data-rm="${esc(id)}">Remove</button>`:''}</div>`).join('')}${RM.length?`<p class="note">Removed: ${MALL.filter(m=>RM.includes(m[0])).map(([id])=>`<button class="btn box" data-mb="${esc(id)}">Restore ${esc(nm(id))}</button>`).join(' ')}</p>`:''}
+ ${tools()}<h2 class="lane"><span>Races</span><span>${R.length+U.length}</span></h2><label style="margin:16px 0 4px">Find a race<input class="box" id="aq" type="search" value="${esc(AQ)}"></label><div id="al">${l.map(r=>`<div class="rep"><div><strong>${esc(r.n)}</strong><div class="meta">${when(r)}, ${esc(r.p)}${E[r.id]?', edited':''}</div></div><button class="btn box" data-er="${r.id}">Edit</button></div>`).join('')||'<p class="empty">No races match.</p>'}</div>${gone.length?`<h2 class="lane"><span>Removed races</span><span>${gone.length}</span></h2>${gone.map(r=>`<div class="rep"><strong>${esc(r.n)}</strong><button class="btn box" data-back="${r.id}">Restore</button></div>`).join('')}`:''}`;
+ wire();$('#aq').addEventListener('input',e=>{AQ=e.target.value;const y=scrollY,p=e.target.selectionStart;P.admin();scrollTo(0,y);$('#aq').focus({preventScroll:true});$('#aq').setSelectionRange(p,p)});
+ for(const i of document.querySelectorAll('[data-mn]'))i.addEventListener('change',()=>{const n=i.value.trim(),id=i.dataset.mn;if(n&&!M.some(m=>m[0]!==id&&m[1].toLowerCase()===n.toLowerCase())){MD[id].n=n;apply();put(fs.updateDoc(ref('members',id),{n}))}keep('#mn-'+id)})};
+let AQ='';
+function login(){const d=$('#dlg'),say=(t,x='')=>{const e=$('#alerr');if(e){e.textContent=t;$('#almore').innerHTML=x}};
+ d.innerHTML=`<button class="btn box x" data-close>Close</button><h2 style="padding-right:90px">Admin</h2><form id="alog"><p>Admin is for whoever runs the calendar. Sign in with Google to continue.</p><p id="alerr" class="flag" role="alert"></p><div id="almore"></div><button class="btn box go" style="margin-top:16px" disabled>Getting ready\u2026</button></form>`;if(!d.open)d.showModal();
+ const b=$('#alog .go'),done=()=>{d.close();if(view()==='admin')draw();else location.hash='admin';adminUnlock().catch(fail)},deny=()=>{say("This Google account isn't an admin.",`<p style="margin-top:12px">If you're setting the site up, this is your admin code:</p><code class="code">${esc(uid)}</code><p class="note">Add it in Firebase as the setup guide describes, then press Sign in again.</p>`)};
+ if(!READY){b.hidden=true;return say("The shared calendar isn't connected yet.")}
+ authUp().then(()=>{if(!b.isConnected)return;if(admin)return done();b.disabled=false;b.textContent='Sign in with Google';if(uid)deny()}).catch(x=>{console.warn(x);say("Can't reach Google sign-in. Check your connection and try again.")});
+ $('#alog').addEventListener('submit',async e=>{e.preventDefault();b.disabled=true;say('');try{if(await signIn())done();else deny()}catch(x){console.warn(x);if(!/popup-closed|cancelled/.test(x.code))say(x.code==='auth/popup-blocked'?'Your browser blocked the sign-in window. Allow pop-ups for this site and try again.':x.code==='auth/unauthorized-domain'?"This web address isn't allowed in Firebase yet. See the setup guide.":'Sign-in failed. Please try again.')}b.disabled=false})}
+// first visit: nothing exists until admin sets the password
+const pwForm=(t,b)=>`<form class="set" id="pwf"><label>${t}<input class="box" id="npw" type="text" autocomplete="off" minlength="8" maxlength="80" required></label><p class="note">At least 8 characters. A few random words is best, because anyone can try to guess it.</p><p id="pwferr" class="flag" role="alert"></p><button class="btn box go">${b}</button></form>`;
+function firstRun(){$('#main').innerHTML=waiting?'':`<h2 class="lane" style="margin-top:0"><span>Set the cult password</span></h2><p>Everyone in the cult uses this one password to get in.</p>${pwForm('Cult password','Set password')}<p><button class="btn box" data-adminout>Leave admin</button></p>`;if(!waiting)wirePw()}
+function wirePw(){$('#pwf').addEventListener('submit',async e=>{e.preventDefault();const b=$('#pwf .go'),t=b.textContent,v=$('#npw').value;if(v.trim().length<8)return $('#pwferr').textContent='Use at least 8 characters.';b.disabled=true;b.textContent='Saving\u2026';try{await setPassword(v);document.activeElement?.blur();drawn='';refresh();toast('The cult password is set.')}catch(x){console.warn(x);if($('#pwferr'))$('#pwferr').textContent=x.code?'That failed. Check your connection and try again.':x.message;b.disabled=false;b.textContent=t}})}
+const tools=()=>`<h2 class="lane"><span>Cult password</span></h2>${pwForm('New cult password','Change password')}<p class="note">Everyone will need the new one to get back in. Picks and characters are kept. Update the weekly email's code afterwards.</p>
+ <h2 class="lane"><span>Backup</span></h2><div class="set"><p>Saves members, picks, reports, added events and race changes in one file. It holds everyone's names, so keep it private.</p><button class="btn box go" data-bk>Download backup</button><label>Restore from a backup file<input class="box" id="rf" type="file" accept=".json,application/json" style="padding-top:9px"></label><p id="rferr" class="flag" role="alert"></p></div>
+ <h2 class="lane"><span>Weekly email</span></h2><div class="set"><p>The email needs this code to read the calendar. Treat it like the password.</p><button class="btn box" data-wk>Copy the weekly email code</button></div>`;
+let pend=null;function wire(){wirePw();$('#rf').addEventListener('change',async e=>{const say=t=>$('#rferr').textContent=t;pend=null;say('');try{pend=JSON.parse(await e.target.files[0].text())}catch{}if(!goodBackup(pend)){pend=null;return say("That isn't a race calendar backup.")}
+ const d=$('#dlg'),n=c=>Object.keys(pend[c]).length;d.innerHTML=`<h2>Restore this backup?</h2><p style="margin-top:12px">It was made on ${esc(new Date(pend.made).toLocaleString('en-AU'))} and has ${n('members')} members. It replaces everything on the calendar now, including anything added since.</p><p class="note" style="margin-top:12px">A copy of the calendar as it is now will download first.</p><div class="row"><button class="btn box go" data-rs>Restore</button><button class="btn box" data-close autofocus>Cancel</button></div>`;d.showModal()})}
+function editRace(id){const r=id?race(id):{n:'',s:'',e:'',p:'',st:'VIC',g:'Victoria',d:'',x:'',c:'',l:'',k:''},d=$('#dlg'),F1=(k,t,o='')=>`<label>${t}<input class="box" id="e-${k}" value="${esc(r[k]||'')}" ${o}></label>`;
+ d.innerHTML=`<button class="btn box x" data-close>Close</button><h2 style="padding-right:90px">${id?'Edit race':'Add a race'}</h2><form id="ed">${F1('n','Name','required maxlength="90"')}<div class="two">${F1('s','Date (blank if unknown)','type="date"')}${F1('e','Last day, if longer','type="date"')}${F1('p','Place','maxlength="80"')}${F1('st','State or country','maxlength="30"')}</div><label>Group<select class="box" id="e-g">${opt(['Victoria','Interstate','World Majors'].map(g=>[g,g]),r.g)}</select></label>${F1('d','Distances, separated by commas','maxlength="200" placeholder="Half marathon, 10km, 5km"')}${r.e&&r.d&&(D(r.e)-D(r.s))/864e5<8?`<fieldset><legend>Day for each distance</legend><div class="two">${kms(r).map((k,i)=>`<label>${esc(k)}<select class="box" id="e-dd${i}">${opt([['','Not known'],...Array.from({length:Math.round((D(r.e)-D(r.s))/864e5)+1},(_,j)=>{const x=D(r.s);x.setDate(x.getDate()+j);return[key(x),wd(key(x))]}),...(dd(r,k).length>1?[[dd(r,k).join('+'),dayText(dd(r,k))]]:[])],dd(r,k).join('+'))}</select></label>`).join('')}</div><p class="note" style="margin-top:8px">If you change the dates or distances, save first, then set the days.</p></fieldset>`:''}${F1('l','Website','type="url" placeholder="https://"')}<div class="two">${F1('x','Entry or ballot info','maxlength="160"')}${F1('c','Entries close','type="date"')}</div>${F1('k','Note','maxlength="200"')}<label class="ck"><input type="checkbox" id="e-w"${r.w?' checked':''}> Details still pending</label><label class="ck"><input type="checkbox" id="e-b"${r.b?' checked':''}> Has a ballot</label><label class="ck"><input type="checkbox" id="e-bq"${r.bq?' checked':''}> Ballot not confirmed yet</label><label class="ck"><input type="checkbox" id="e-sm"${r.sm?' checked':''}> Smaller event (tucked away until someone picks it)</label><p id="ederr" class="flag" role="alert"></p><div class="row" style="margin:0"><button class="btn box go">Save race</button>${id?`<button type="button" class="btn box" data-del="${id}">Remove race</button>`:''}</div></form>`;
+ if(!d.open)d.showModal();$('#ed').addEventListener('submit',ev=>{ev.preventDefault();const o={};for(const k of['n','s','e','p','st','g','d','x','c','l','k'])o[k]=$('#e-'+k).value.trim();o.w=$('#e-w').checked?1:0;o.sm=$('#e-sm').checked?1:0;o.b=$('#e-b').checked?1:0;o.bq=$('#e-bq').checked?1:0;o.d=o.d.split(',').map(t=>t.trim()).filter((t,i,a)=>t&&a.indexOf(t)===i).join(', ');
+  if($('#e-dd0'))o.dd=Object.fromEntries(kms(r).map((k,i)=>[k,$('#e-dd'+i).value]).filter(x=>x[1]));
+  const bad=!o.n?'Give the race a name.':o.e&&(!o.s||o.e<o.s)?'The last day must be on or after the first day.':o.l&&!/^https?:\/\//i.test(o.l)?'The website must start with https://':'';if(bad)return $('#ederr').textContent=bad;
+  if(id){const moved=r.s&&(r.s!==o.s||(r.e||'')!==o.e);if(moved)o.dc={t:Date.now()};putEdit(id,{...ED[id],...o})}else{id=newId('r');putEdit(id,{add:1,at:Date.now(),...o})}
+  // a renamed distance keeps people's status, with the distance to pick again
+  const ks=kms(race(id));for(const[m,x]of Object.entries(MD)){const p=x.p?.[id];if(!p||Object.keys(p).every(k=>k==='*'||k===SP||ks.includes(k)))continue;const q={};for(const[k,v]of Object.entries(p))if(k==='*'||k===SP||ks.includes(k))q[k]=v;else q['*']??=v;x.p[id]=q;put(fs.updateDoc(ref('members',m),new fs.FieldPath('p',id),q))}
+  apply();save();d.close();keep('#main')})}
+function keep(q='[data-rand]'){const y=scrollY;draw();scrollTo(0,y);$(q)?.focus({preventScroll:true})}
+const TAB=['races','calendar','club','profile'];
+function draw(){const v=view();drawn=sig();document.body.dataset.view=v;$('#ttl').textContent=V[v];$('#nav').innerHTML=Object.entries(V).filter(([k])=>k!=='user'&&(k!=='admin'||admin)).map(([k,t])=>`<button data-v="${k}"${TAB.includes(k)?' class="tab"':''}${k===v||k==='profile'&&v==='user'?' aria-current="page"':''}>${TAB.includes(k)?`<span class="ni">${k==='profile'?locked?ic('lock',2.6):face(ME,2):ic(k,2.6)}</span>`:''}${k==='profile'&&!locked?face(ME):''}${t}</button>`).join('')+`<button class="tab ph" data-menu${['weekly','pending','admin'].includes(v)?' aria-current="page"':''}><span class="ni">${ic('more',2.6)}</span>More</button><button class="rb" data-report="">Report issue</button>${admin?'':'<button data-adminin>Admin</button>'}${locked&&!waiting?'<button id="who">Unlock</button>':''}`;
+ const first=r=>{const a=myDays(r,ME,'in');return a?a.find(x=>x>=TODAY)||'':r.s>=TODAY?r.s:''},mine=up.filter(r=>st(r.id,ME)==='in'&&first(r)).sort((a,b)=>first(a).localeCompare(first(b)))[0],nx=locked||!mine?up.filter(r=>r.s>=TODAY).sort((a,b)=>a.s.localeCompare(b.s))[0]:mine;
+ $('#sign').dataset.open=nx?.id||'';$('#sign').innerHTML=nx?`<span>${mine&&!locked?'Your next race':'Next race'}</span><b>${esc(nx.n)}</b><span>${(n=>n?n+(n===1?' day':' days')+' to go':'Today')(days(nx===mine?first(nx):nx.s))}</span>`:'<b>No races coming up</b>';P[v]();if(note||waiting)$('#main').insertAdjacentHTML('afterbegin',`<p class="bar1" role="status">${esc(waiting?'Loading the cult\u2026':note)}</p>`)}
+document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b&&PH()&&!e.target.closest('dialog,a,summary')){const q=e.target.closest('.race');b=q?$('.name',q):e.target.closest('#sign[data-open]')}if(b?.closest('.menu'))$('#dlg').close();if(e.target===$('#dlg'))return $('#dlg').close();if(!b)return;const t=b.dataset;
+ if(t.v){location.hash=t.v}
+ else if('menu'in t)menu();else if('filt'in t)filt();
+ else if('fclr'in t){F.d=F.m='';F.o='date';save();P.races();filt()}
+ else if(b.id==='who'||'lk'in t)gate();
+ else if('out'in t){const d=$('#dlg');d.innerHTML=`<h2>Log out?</h2><p style="margin-top:12px">You'll need the cult password to get back in on this device. Your picks and character stay saved.</p><div class="row"><button class="btn box go" data-outyes>Log out</button><button class="btn box" data-close autofocus>Stay logged in</button></div>`;d.showModal()}
+ else if('outyes'in t){b.disabled=true;(async()=>{try{await Promise.race([fs.waitForPendingWrites(db),new Promise(r=>setTimeout(r,3000))]);VK='';ME='';ADM=false;save();if(au)await au.m.signOut(au.a);await fs.terminate(db);await fs.clearIndexedDbPersistence(db)}catch(x){console.warn(x)}VK=ME='';ADM=false;save();location.hash='races';location.reload()})()}
+ else if(t.me){ME=t.me;edit=false;save();location.hash='profile'}
+ else if(t.look){look=+t.look;for(const x of document.querySelectorAll('[data-look]'))x.setAttribute('aria-pressed',x===b)}
+ else if(t.g){F.g=t.g;save();P.races()}
+ else if('mine'in t){F.mine=!F.mine;save();P.races()}
+ else if('adminin'in t)login()
+ else if('adminout'in t){signOut().catch(console.warn);if(location.hash==='#races')draw();else location.hash='races'}
+ else if('bk'in t){backup().then(o=>download('race-calendar-backup-'+TODAY+'.json',o)).catch(fail)}
+ else if('wk'in t){navigator.clipboard.writeText(VK).then(()=>toast('Copied.'),()=>{const c=document.createElement('code');c.className='code';c.textContent=VK;b.after(c)})}
+ else if('rs'in t){const o=pend;pend=null;b.disabled=true;b.textContent='Restoring\u2026';(async()=>{try{download('race-calendar-before-restore-'+TODAY+'.json',await backup());await restore(o);toast('Backup restored.')}catch(x){fail(x)}$('#dlg').close();drawn='';refresh()})()}
+ else if('er'in t){if(admin)editRace(t.er)}
+ else if('del'in t||'rm'in t){if(!t.sure){t.sure=1;b.textContent='Press again to remove'}else if(t.del){putEdit(t.del,{...ED[t.del],del:1});$('#dlg').close();keep()}else{MD[t.rm].gone=true;apply();put(fs.updateDoc(ref('members',t.rm),{gone:true}));keep()}}
+ else if(t.back){const{del,...o}=ED[t.back];putEdit(t.back,Object.keys(o).length?o:null);keep()}
+ else if(t.mb){delete MD[t.mb].gone;apply();put(fs.updateDoc(ref('members',t.mb),{gone:fs.deleteField()}));keep()}
+ else if('edit'in t){edit=!edit;draw();$('[data-edit]').focus({preventScroll:true});$('.me').scrollIntoView({block:'center'})}
+ else if('rand'in t){const q=v=>{const a=Array.isArray(v)?v:Object.keys(v);return a[Math.floor(Math.random()*a.length)]};LK[ME]={ic:cfg(ME).ic,...Object.fromEntries(PART.map(([k,,v])=>[k,q(v)]))};putLook();keep()}
+ else if(t.part){LK[ME]={...cfg(ME),[t.part]:t.val};putLook();keep(`[data-part="${t.part}"][data-val="${t.val}"]`)}
+ else if('report'in t)report(t.report)
+ else if('addev'in t)addEvent();
+ else if(t.did){const r=race(t.did);putEdit(t.did,{...ED[t.did],todo:0,w:0,k:r.k.startsWith('Added by a member; details still')?'':r.k});keep('#main')}
+ else if(t.cp){const x=$('#pr-'+t.cp),ok=()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy prompt',2000)},old=()=>{x.focus();x.select();let y=false;try{y=document.execCommand('copy')}catch{}y?ok():b.textContent='Press Ctrl+C to copy'};navigator.clipboard?.writeText?navigator.clipboard.writeText(x.value).then(ok,old):old()}
+ else if(t.fixed){delete RP[t.fixed];apply();put(fs.deleteDoc(ref('reports',t.fixed)));keep()}
+ else if(t.open)open(t.open)
+ else if('close'in t)$('#dlg').close()
+ else if(t.mv){const[y,m]=cal.split('-').map(Number);cal=key(new Date(y,m-1+ +t.mv,1)).slice(0,7);pickDay='';P.calendar()}
+ else if(t.day){pickDay=pickDay===t.day?'':t.day;P.calendar()}
+ else if(t.tint){tint=t.tint;document.documentElement.dataset.look=tint;try{localStorage.raceLook=tint}catch{}build();frame();keep(`[data-tint=${tint}]`)}
+ else if(t.km){OPEN.add(t.id+'|'+t.km);const y=scrollY,dl=$('#dlg').open;draw();scrollTo(0,y);if(dl)open(t.id);[...document.querySelectorAll((dl?'#dlg':'#main')+' [data-set]')].find(x=>x.dataset.id===t.id&&x.dataset.k===t.km)?.focus({preventScroll:true})}
+ else if(t.set){if(t.k!=='*')OPEN.add(t.id+'|'+t.k);const was=st(t.id,ME),p=S[t.id]??={},o=p[ME]??={};if(o[t.k]===t.set)delete o[t.k];else{o[t.k]=t.set;if(t.k!=='*')delete o['*'];else delete o[SP]}if(!Object.keys(o).length)delete p[ME];putPick(t.id,was);const y=scrollY,dl=$('#dlg').open,tucked=!!b.closest('details');draw();scrollTo(0,y);if(dl)open(t.id);const n=[...document.querySelectorAll((dl?'#dlg':'#main')+' [data-set]')].filter(x=>x.dataset.id===t.id);const to=n.find(x=>x.dataset.k===t.k&&x.dataset.set===t.set)||n[0],shut=to?.closest('details:not([open])'),el=shut?shut.firstElementChild:to;el?.focus({preventScroll:true});if(!dl&&el&&(shut||tucked!==!!to.closest('details')))el.scrollIntoView({block:'center'})}});
+document.addEventListener('click',e=>{const d=e.target.closest('summary')?.parentNode;if(d?.dataset.sk)SMO[d.open?'delete':'add'](d.dataset.sk)});
+addEventListener('hashchange',()=>{OPEN.clear();draw();PH()?scrollTo(0,0):$('nav').scrollIntoView({block:'nearest'})});
+// the scene
+const cv=$('#scene'),g=cv.getContext('2d');let W=0,H=0,bg;
+const DAY={'#0c1a45':'#5fb4ea','#12265e':'#86c9f0','#1a367c':'#aedcf5','#264b9c':'#d8eefa','#fff':'','#9db6ee':'','#17306c':'#93b7d6','#ffd98a':'#eaf5fc','#123430':'#2b7048','#1f5046':'#459a64','#173f3a':'#5aa860','#2b6a56':'#86c77c','#24584a':'#4a9152','#5f6f9c':'#cbc6ba','#8b9cc8':'#f1ece1','#52618c':'#b7b1a4'};
+const DARK={'#0c1a45':'#000','#12265e':'#05070c','#1a367c':'#0b0f18','#264b9c':'#141a27','#17306c':'#1c222f','#173f3a':'#0f2621','#2b6a56':'#2b5a49','#123430':'#0c1f1b','#1f5046':'#1b3d34','#24584a':'#1d4439','#5f6f9c':'#4a4f5c','#8b9cc8':'#858c9c','#52618c':'#3d424e'};
+const SCENE={white:DAY,black:DARK};
+const shrineScene=(()=>{
+const rnd=(i,s)=>{const v=Math.sin(i*127.1+s*311.7)*43758.5453;return v-Math.floor(v)};
+function sky(r,W,h,ks){const b=h/ks.length;ks.forEach((k,i)=>{r(0,i*b,W,b+1,k);if(i)for(let x=0;x<W;x+=2){r(x,i*b-1,1,1,k);if(x%4)r(x+1,i*b-3,1,1,k)}})}
+function stars(r,W,h,n){for(let i=0;i<n;i++)r(rnd(i,1)*W,rnd(i,2)*h,1,1,i%4?'#9db6ee':'#fff')}
+// the Shrine. x centre, y ground, u half width of the main body, p palette
+function shrine(r,x,y,u,p){
+ const st=Math.round(u*.2),bh=Math.round(u*.62),ph=Math.round(u*.78),by=y-st;
+ // stepped roof, back to front
+ const py=by-bh-Math.round(u*.1),n=Math.max(8,Math.round(u/5)),sh=ph/n;
+ for(let i=0;i<n;i++){const t=i/n,hw=u*(.8-.62*t),yy=py-(i+1)*sh;r(x-hw,yy,hw*2,sh+1,p.b);r(x+hw*.45,yy,hw*.55,sh+1,p.s);;r(x-hw,yy,hw*2,1,p.l);if(i)r(x-hw,yy+sh,hw*2,1,p.k)}
+ const ty=py-ph;r(x-u*.12,ty-u*.07,u*.24,u*.07,p.b);r(x-u*.12,ty-u*.07,u*.24,1,p.l);r(x-u*.06,ty-u*.15,u*.12,u*.08,p.s);r(x-1,ty-u*.24,2,u*.1,p.l);
+ // body
+ r(x-u,by-bh,u*2,bh,p.b);r(x+u*.72,by-bh,u*.28,bh,p.s);
+ for(let yy=by-bh+5;yy<by;yy+=5)r(x-u,yy,u*2,1,p.j);
+ r(x-u*1.05,by-bh-u*.1,u*2.1,u*.1,p.b);r(x-u*1.05,by-bh-u*.1,u*2.1,1,p.l);r(x-u*1.05,by-bh,u*2.1,1,p.d);
+ // corner buttresses with sculpture groups
+ for(const s of[-1,1]){const cx=x+s*u*1.06,w=u*.26;r(cx-w/2,by-bh*.5,w,bh*.5,s<0?p.b:p.s);r(cx-w/2-1,by-bh*.5,w+2,2,p.l);r(cx-w*.32,by-bh*.68,w*.64,bh*.18,p.s);r(cx-w*.12,by-bh*.86,w*.28,bh*.2,p.s);r(cx-w*.12,by-bh*.86,w*.1,bh*.3,p.l)}
+ // portico: dark recess, eight columns
+ const pw=u*.68,ch=bh*.8,cy=by-ch;r(x-pw,cy,pw*2,ch,p.d);r(x-u*.09,by-ch*.72,u*.18,ch*.72,p.g);
+ const cw=Math.max(2,Math.round(u*.085)),gap=(pw*2-cw)/7;
+ for(let i=0;i<8;i++){const cx=Math.round(x-pw+i*gap);r(cx,cy,cw,ch,p.c);r(cx,cy,1,ch,p.l);r(cx+cw-1,cy,1,ch,p.s);if(cw>5)for(let f=2;f<cw-2;f+=2)r(cx+f,cy+3,1,ch-5,p.f);r(cx-1,cy,cw+2,2,p.l);r(cx-1,by-2,cw+2,2,p.c)}
+ // entablature and pediment
+ const eh=Math.max(3,Math.round(u*.09));r(x-pw-3,cy-eh,pw*2+6,eh,p.c);r(x-pw-3,cy-eh,pw*2+6,1,p.l);r(x-pw-3,cy-1,pw*2+6,1,p.s);
+ if(u>50)for(let i=x-pw;i<x+pw;i+=5)r(i,cy-eh+3,2,eh-5,p.s);
+ const ht=Math.round(u*.25),ey=cy-eh;for(let i=0;i<ht;i++){const hw=(pw+4)*(1-i/ht);r(x-hw,ey-i-1,hw*2,1,p.t);r(x-hw,ey-i-1,Math.max(2,u*.06),1,p.l);r(x+hw-Math.max(2,u*.06),ey-i-1,Math.max(2,u*.06),1,p.c)}
+ r(x-pw-4,ey-1,pw*2+8,1,p.l);
+ // figures in the pediment
+ const fg=u>50?[[-.42,.2],[-.3,.36],[-.18,.5],[-.05,.72],[.08,.62],[.2,.48],[.32,.34],[.43,.2]]:[[-.28,.35],[-.1,.6],[.08,.6],[.26,.35]];
+ for(const[a,b]of fg){const w=Math.max(1,u*.05);r(x+a*u,ey-1-ht*b,w,ht*b,p.c);r(x+a*u,ey-1-ht*b,1,ht*b,p.l)}
+ // solid terrace under the whole building, then the front steps set into it
+ const tw=u*1.26;r(x-tw,by,tw*2,st,p.b);r(x+u*.72,by,tw-u*.72,st,p.s);r(x-tw,by,tw*2,1,p.l);r(x-tw,y-1,tw*2,1,p.d);
+ const sw=u*.8;for(let i=0;i<st;i++)r(x-sw,by+i,sw*2,1,i%2?p.s:p.l);
+ for(const s of[-1,1]){r(x+s*(sw+u*.05)-u*.05,by-1,u*.1,st+1,p.c);r(x+s*(sw+u*.05)-u*.05,by-1,u*.1,1,p.l)}}
+const NIGHT={k:'#ad9c7a',l:'#fff3d1',b:'#d2bf96',c:'#ecdcb2',s:'#9c8c73',j:'#c0ad86',d:'#3b3350',g:'#ffcf6a',f:'#c9b78e',t:'#a8977a'};
+const poplar=(r,x,y,h,a,b)=>{const w=Math.max(4,h*.24);for(let i=0;i<h;i++){const t=i/h,k=w*Math.min(1,(1-t)*2.6+.12)*(t<.12?.75:1);r(x-k/2,y-i,k,1,a);r(x-k/2,y-i,k*.35,1,b)}};
+// the Eternal Flame. x centre, y bowl top
+function fire(r,fx,fy){
+ const fl=['.......#.......','......##.......','......###......','.....####.#....','.....#####.....','..#..######....','....##oo###....','....#oooo###...','...##oyyoo##...','...#ooyyyo##...','...#oyywyoo#...','...##oywwyo#...','....#oywwy#....','.....#oyy#.....'];
+ fl.forEach((s,j)=>[...s].forEach((c,i)=>{const k={'#':'#f0562e',o:'#ff9a3c',y:'#ffd95a',w:'#fff8d8'}[c];if(k)r(fx-7+i,fy-14+j,1,1,k)}));
+ for(const[a,b]of[[-11,-6],[10,-9],[-9,-15],[9,-18]])r(fx+a,fy+b,1,1,'#ff9a3c')}
+return function A(r,W,H){const m=PH()?Math.round(W*.68):W/2,g=H-13;sky(r,W,g,['#0c1a45','#12265e','#1a367c','#264b9c']);stars(r,W,g*.6,70);
+ for(let x=0,i=0;x<W;i++){const w=9+(i*5)%9,h=16+(i*23)%34,d=Math.abs(x-m)/W;if(d>.13){r(x,g-h,w,h,'#17306c');for(let yy=g-h+3;yy<g-6;yy+=4)for(let q=x+2;q<x+w-2;q+=3)if((q*5+yy*3)%4===0)r(q,yy,1,1,'#ffd98a')}x+=w+1+i%3}
+ r(0,g-3,W,20,'#173f3a');r(0,g-3,W,1,'#2b6a56');
+ for(let i=0;i<9;i++)for(const s of[-1,1]){const d=(PH()?50:74)+i*i*2.1+i*13;poplar(r,m+s*d,g+2,30+i*3.4,'#123430','#1f5046')}
+ const pu=PH()?36:48;for(let i=0;i<15;i++){const hw=Math.round(pu*.8)+i;r(m-hw,g+i,hw*2,1,'#5f6f9c');r(m-hw,g+i,2,1,'#8b9cc8');r(m+hw-2,g+i,2,1,'#8b9cc8')}r(m-pu*.8-5,g+5,pu*1.6+10,1,'#52618c')
+ shrine(r,m,g+1,PH()?36:48,NIGHT);
+ const ph=PH(),fx=ph?13:Math.round(m-86),fy=H-10,bw=ph?11:15;r(fx-bw-3,fy+6,bw*2+6,1,'#24584a');r(fx-bw,fy+4,bw*2,5,'#6f7da6');r(fx-bw,fy+4,bw*2,1,'#aab8de');r(fx-8,fy,16,4,'#8f9cc2');r(fx-8,fy,16,1,'#c9d5f4');fire(r,fx,fy);
+ for(const s of ph?[1]:[-1,1]){const lx=Math.round(m+s*(pu*.8+17));r(lx,g+1,1,9,'#071029');r(lx-1,g-2,3,3,'#ffd98a');r(lx-1,g-3,3,1,'#071029');r(lx-1,g+10,3,1,'#071029')}}})();
+function build(){const z=PH()?2:3;W=Math.ceil(cv.clientWidth/z);H=Math.ceil(cv.clientHeight/z);if(!W)return;cv.width=W;cv.height=H;bg=document.createElement('canvas');bg.width=W;bg.height=H;const c=bg.getContext('2d');const map=SCENE[tint]||{};shrineScene((x,y,w,h,k)=>{k=k in map?map[k]:k;if(!k)return;c.fillStyle=k;c.fillRect(Math.round(x),Math.round(y),Math.max(1,Math.round(w)),Math.max(1,Math.round(h)))},W,H)}
+const frame=()=>{if(W)g.drawImage(bg,0,0)};
+const ro=new ResizeObserver(()=>{build();frame()});ro.observe(cv);
+try{const v=JSON.parse(localStorage.raceCalendar||'{}');if(v.F)F={...F,...v.F};ME=v.ME||'';VK=/^[0-9a-f]{64}$/.test(v.VK)?v.VK:'';ADM=!!v.ADM}catch{}
+apply();waiting=!!(VK&&READY);draw();
+if(READY)connect().then(async()=>{if(VK)join();if(ADM){await authUp();if(admin)await adminUnlock();drawn='';refresh()}}).catch(e=>{console.warn(e);waiting=false;note="Can't reach the shared calendar right now.";refresh()});
+else{note="The shared calendar isn't connected yet, so only the race list works.";draw()}
+</script></body></html>

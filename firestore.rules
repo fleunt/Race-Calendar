@@ -1,0 +1,77 @@
+rules_version = '2';
+// Race calendar. Paste this whole file into Firebase > Firestore Database > Rules, then press Publish.
+//
+// admins/{uid}      who has admin. Added by hand in the Firebase console, never from the site.
+// edits/{raceId}    admin's changes to the race list. Anyone can read them, only admin can write.
+// vault/{key}/...   everything private: members, picks, reports, added events.
+//                   {key} is worked out from the cult password, so without the password it can't be found.
+service cloud.firestore {
+  match /databases/{db}/documents {
+
+    function admin() {
+      return request.auth != null && exists(/databases/$(db)/documents/admins/$(request.auth.uid));
+    }
+    function text(d, k, max) { return !(k in d) || (d[k] is string && d[k].size() <= max); }
+    function goodId(id) { return id.matches('^[a-z][a-z0-9]{8,30}$'); }
+
+    match /admins/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+    }
+
+    match /edits/{race} {
+      allow read: if true;
+      allow write: if admin();
+    }
+
+    match /vault/{key} {
+      allow get: if true;
+      allow list, create, update, delete: if admin();
+
+      function inCult() { return admin() || exists(/databases/$(db)/documents/vault/$(key)); }
+
+      match /members/{id} {
+        function good(d) {
+          return d.keys().hasOnly(['n', 'k', 'c', 'p', 'h', 'at', 'gone'])
+            && d.n is string && d.n.size() > 0 && d.n.size() <= 20
+            && d.k is int && d.k >= 0 && d.k < 50
+            && (!('c' in d) || (d.c is map && d.c.size() <= 30))
+            && (!('p' in d) || (d.p is map && d.p.size() <= 500))
+            && (!('h' in d) || (d.h is list && d.h.size() <= 150));
+        }
+        allow read: if inCult();
+        allow create: if inCult() && goodId(id) && good(request.resource.data)
+          && (admin() || !('gone' in request.resource.data));
+        // members can change characters and picks; names and removals are admin's
+        allow update: if inCult() && good(request.resource.data)
+          && (admin() || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['c', 'p', 'h']));
+        allow delete: if admin();
+      }
+
+      match /reports/{id} {
+        allow read: if inCult();
+        allow create: if inCult() && goodId(id)
+          && request.resource.data.keys().hasOnly(['r', 'k', 'x', 'm', 't'])
+          && request.resource.data.x is string && request.resource.data.x.size() > 0
+          && text(request.resource.data, 'x', 500) && text(request.resource.data, 'k', 60)
+          && text(request.resource.data, 'r', 120) && text(request.resource.data, 'm', 40)
+          && request.resource.data.t is string && request.resource.data.t.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+        allow update, delete: if admin();
+      }
+
+      match /events/{id} {
+        allow read: if inCult();
+        allow create: if inCult() && goodId(id)
+          && request.resource.data.keys().hasOnly(['n', 's', 'e', 'p', 'st', 'd', 'l', 'no', 'g', 'by', 'at'])
+          && request.resource.data.n is string && request.resource.data.n.size() > 0
+          && text(request.resource.data, 'n', 90) && text(request.resource.data, 'p', 80)
+          && text(request.resource.data, 'st', 30) && text(request.resource.data, 'd', 200)
+          && text(request.resource.data, 'l', 310) && text(request.resource.data, 'no', 300)
+          && text(request.resource.data, 'g', 20) && text(request.resource.data, 'by', 40)
+          && request.resource.data.s is string && request.resource.data.s.matches('^([0-9]{4}-[0-9]{2}-[0-9]{2})?$')
+          && request.resource.data.e is string && request.resource.data.e.matches('^([0-9]{4}-[0-9]{2}-[0-9]{2})?$')
+          && request.resource.data.at is number;
+        allow update, delete: if admin();
+      }
+    }
+  }
+}
